@@ -1,1907 +1,2006 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Metin2 Offline v1.0 Completa — RPG 3D</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Metin2 Offline — Yongan (Vila 1 Shinsoo)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"
+    }
   }
-}
-</script>
-<style>
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #090b10; font-family: 'Inter', sans-serif; color: #f3efe6; }
-  #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
-  .font-fantasy { font-family: 'Cinzel', serif; }
-  .m2-panel {
-    background: linear-gradient(180deg, rgba(16, 18, 26, 0.92) 0%, rgba(9, 10, 15, 0.96) 100%);
-    border: 1px solid #c8a45d;
-    box-shadow: 0 8px 28px rgba(0,0,0,0.88), inset 0 0 14px rgba(200,164,93,0.16);
-  }
-  .m2-btn {
-    background: radial-gradient(circle at 30% 25%, #383024, #141210);
-    border: 2px solid #c8a45d;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.85), inset 0 1px 2px rgba(255,232,175,0.3);
-    transition: transform 0.08s ease, border-color 0.15s ease;
-  }
-  .m2-btn:active { transform: scale(0.92); border-color: #ffe082; }
-  .floating-text {
-    position: fixed; pointer-events: none; font-weight: 800;
-    text-shadow: 0 2px 4px #000, 0 0 3px #000;
-    z-index: 40; animation: floatUp 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-    white-space: nowrap;
-  }
-  @keyframes floatUp {
-    0% { transform: translate(-50%, 0) scale(0.82); opacity: 0; }
-    15% { transform: translate(-50%, -14px) scale(1.15); opacity: 1; }
-    100% { transform: translate(-50%, -74px) scale(0.95); opacity: 0; }
-  }
-  .custom-scroll { touch-action: pan-y; }
-  .custom-scroll * { touch-action: pan-y; }
-  .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-  .custom-scroll::-webkit-scrollbar-track { background: rgba(12,14,20,0.6); }
-  .custom-scroll::-webkit-scrollbar-thumb { background: #8f723b; border-radius: 999px; }
-</style>
+  </script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0e14; font-family: 'Inter', sans-serif; color: #f3e8d2; }
+    #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .font-metin { font-family: 'Cinzel', serif; }
+    .m2-panel {
+      background: linear-gradient(180deg, rgba(24, 19, 15, 0.94) 0%, rgba(13, 10, 8, 0.96) 100%);
+      border: 1px solid #8c6d3f;
+      box-shadow: 0 0 0 1px #2b1e10 inset, 0 8px 24px rgba(0,0,0,0.75);
+      border-radius: 8px;
+    }
+    .m2-btn {
+      background: linear-gradient(180deg, #3d2c1a 0%, #24190e 100%);
+      border: 1px solid #9c7a44;
+      color: #f5e6c8;
+      border-radius: 6px;
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+    .m2-btn:hover { filter: brightness(1.18); }
+    .m2-btn:active { transform: scale(0.96); }
+    .m2-slot {
+      background: rgba(12, 9, 7, 0.85);
+      border: 1px solid #5c4627;
+      border-radius: 6px;
+      position: relative;
+    }
+    .m2-slot:hover { border-color: #d4af37; }
+    .damage-float {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 800;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.95);
+      animation: floatUp 0.95s ease-out forwards;
+      z-index: 40;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -48px) scale(0.95); }
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #140f0b; }
+    ::-webkit-scrollbar-thumb { background: #6e532c; border-radius: 4px; }
+  </style>
 </head>
 <body>
+  <canvas id="game-canvas"></canvas>
+  <div id="floating-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-30"></div>
 
-<canvas id="game-canvas"></canvas>
-<div id="floating-layer" class="fixed inset-0 pointer-events-none z-40 overflow-hidden"></div>
-
-<!-- HUD SUPERIOR ESQUERDO -->
-<div class="fixed top-2 left-2 z-20 flex flex-col gap-1.5 pointer-events-none max-w-[95vw]">
-  <div class="m2-panel rounded-xl p-2 flex items-center gap-2.5 pointer-events-auto">
-    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-b from-amber-700 to-stone-950 border-2 border-[#c8a45d] flex flex-col items-center justify-center shrink-0">
-      <span class="text-[8px] uppercase text-amber-200 font-bold leading-none">Nv.</span>
-      <span id="hud-level" class="font-fantasy text-base sm:text-lg font-extrabold text-white leading-tight">1</span>
-    </div>
-    <div class="flex flex-col gap-1 min-w-[165px] sm:min-w-[225px]">
-      <div class="flex items-center justify-between gap-2 text-[11px]">
-        <span id="hud-char-title" class="font-fantasy font-bold text-[#e6c47a] truncate">Guerreiro • Vila 1</span>
-        <span id="hud-stat-pts" class="hidden text-[10px] font-bold bg-amber-500 text-stone-950 px-1.5 rounded animate-pulse cursor-pointer">+3 PTS [C]</span>
+  <!-- HUD Superior Esquerdo: Status do Guerreiro -->
+  <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[92vw]">
+    <div class="m2-panel p-2.5 flex items-center gap-3">
+      <div class="w-11 h-11 rounded-full bg-gradient-to-b from-amber-700 to-amber-950 border-2 border-amber-400 flex flex-col items-center justify-center shrink-0 shadow-inner">
+        <span class="text-[9px] uppercase tracking-wider text-amber-200 leading-none">NV.</span>
+        <span id="hud-level" class="font-metin text-base font-bold text-white leading-tight">1</span>
       </div>
-      <!-- HP -->
-      <div class="relative w-full h-3.5 bg-stone-950 rounded-full border border-stone-700 overflow-hidden">
-        <div id="bar-hp" class="h-full bg-gradient-to-r from-red-800 via-red-600 to-rose-500 transition-all duration-150" style="width:100%"></div>
-        <span id="text-hp" class="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white drop-shadow">300 / 300</span>
-      </div>
-      <!-- MP -->
-      <div class="relative w-full h-3 bg-stone-950 rounded-full border border-stone-700 overflow-hidden">
-        <div id="bar-mp" class="h-full bg-gradient-to-r from-blue-900 via-blue-600 to-sky-400 transition-all duration-150" style="width:100%"></div>
-        <span id="text-mp" class="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white drop-shadow">120 / 120</span>
-      </div>
-      <!-- 4 Esferas de XP -->
-      <div class="flex items-center gap-1.5 pt-0.5">
-        <span class="text-[9px] font-bold text-[#c8a45d] uppercase">XP</span>
-        <div class="flex gap-1 flex-1">
-          <div class="w-3.5 h-3.5 rounded-full bg-stone-950 border border-[#c8a45d]/80 overflow-hidden relative"><div id="xp-orb-0" class="absolute bottom-0 inset-x-0 bg-amber-400" style="height:0%"></div></div>
-          <div class="w-3.5 h-3.5 rounded-full bg-stone-950 border border-[#c8a45d]/80 overflow-hidden relative"><div id="xp-orb-1" class="absolute bottom-0 inset-x-0 bg-amber-400" style="height:0%"></div></div>
-          <div class="w-3.5 h-3.5 rounded-full bg-stone-950 border border-[#c8a45d]/80 overflow-hidden relative"><div id="xp-orb-2" class="absolute bottom-0 inset-x-0 bg-amber-400" style="height:0%"></div></div>
-          <div class="w-3.5 h-3.5 rounded-full bg-stone-950 border border-[#c8a45d]/80 overflow-hidden relative"><div id="xp-orb-3" class="absolute bottom-0 inset-x-0 bg-amber-400" style="height:0%"></div></div>
+      <div class="flex flex-col gap-1 min-w-[175px] sm:min-w-[215px]">
+        <div class="flex items-center justify-between text-[11px] font-semibold tracking-wide">
+          <span class="text-amber-300 font-metin">GUERREIRO • YONGAN</span>
+          <span id="hud-xp-pct" class="text-amber-200/80">0%</span>
         </div>
-        <span id="text-xp-pct" class="text-[9px] text-amber-200 font-semibold">0%</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Barra de Yang e Atalhos de Janelas -->
-  <div class="flex flex-wrap items-center gap-1 pointer-events-auto">
-    <div class="m2-panel rounded-lg px-2 py-1 flex items-center gap-1.5">
-      <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 border border-yellow-200"></span>
-      <span id="hud-yang" class="text-[11px] font-bold text-amber-300">300 Yang</span>
-    </div>
-    <button data-modal="modal-stats" class="m2-panel hover:border-amber-300 rounded-lg px-2 py-1 text-[11px] font-bold text-amber-200 cursor-pointer">👤 Status [C]</button>
-    <button data-modal="modal-inv" class="m2-panel hover:border-amber-300 rounded-lg px-2 py-1 text-[11px] font-bold text-amber-200 cursor-pointer">🎒 Bag [I]</button>
-    <button data-modal="modal-skills" class="m2-panel hover:border-amber-300 rounded-lg px-2 py-1 text-[11px] font-bold text-amber-200 cursor-pointer">📜 Skills [K]</button>
-    <button data-modal="modal-map" class="m2-panel hover:border-amber-300 rounded-lg px-2 py-1 text-[11px] font-bold text-cyan-200 cursor-pointer">🧭 Mapas [M]</button>
-  </div>
-</div>
-
-<!-- HUD SUPERIOR DIREITO -->
-<div class="fixed top-2 right-2 z-20 flex flex-col items-end gap-1.5">
-  <div class="flex items-center gap-1.5">
-    <div id="hud-map-badge" class="m2-panel rounded-lg px-2.5 py-1 text-[11px] font-fantasy font-bold text-[#e6c47a]">Vila 1 (Lv.1-18)</div>
-    <button id="btn-sound" class="m2-panel rounded-lg px-2 py-1 text-amber-300 text-xs font-bold cursor-pointer">🔊</button>
-    <button data-modal="modal-settings" class="m2-panel rounded-lg px-2 py-1 text-amber-200 text-xs font-bold cursor-pointer">⚙️</button>
-  </div>
-  <div id="tower-hud" class="hidden m2-panel rounded-lg px-3 py-1.5 text-xs font-bold text-purple-300 border-purple-400">
-    🏰 Torre do Demônio — <span id="tower-floor-txt">1º Andar</span> • Restam: <span id="tower-rem-txt">0</span>
-  </div>
-</div>
-
-<!-- PROMPT DE INTERAÇÃO NPC -->
-<div id="npc-prompt" class="hidden fixed top-28 left-1/2 -translate-x-1/2 z-20 m2-panel rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold text-amber-300 border-amber-400 shadow-lg cursor-pointer flex items-center gap-2">
-  <span id="npc-prompt-icon">⚒️</span>
-  <span id="npc-prompt-text">Interagir [E]</span>
-</div>
-
-<!-- BANNER CENTRAL -->
-<div id="center-banner" class="pointer-events-none fixed top-1/4 left-1/2 -translate-x-1/2 z-30 opacity-0 transition-opacity duration-300 px-4">
-  <div id="center-banner-text" class="font-fantasy text-lg sm:text-3xl font-extrabold text-amber-300 tracking-wider text-center drop-shadow-[0_4px_12px_#000]"></div>
-</div>
-
-<!-- JOYSTICK VIRTUAL MOBILE -->
-<div id="joystick-zone" class="fixed bottom-4 left-4 z-20 w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-stone-950/45 border-2 border-[#c8a45d]/45 backdrop-blur-[2px] flex items-center justify-center">
-  <div class="w-14 h-14 rounded-full border border-[#c8a45d]/20 pointer-events-none"></div>
-  <div id="joystick-knob" class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-amber-500/85 to-amber-800/95 border-2 border-amber-200 shadow-lg pointer-events-none"></div>
-</div>
-
-<!-- CONTROLES INFERIORES DIREITOS -->
-<div class="fixed bottom-3 right-3 z-20 flex flex-col items-end gap-2">
-  <!-- Linha utilidades: Montaria (H), Coletar (Z), Poção HP, Poção MP -->
-  <div class="flex items-center gap-1.5 pr-1">
-    <button id="btn-mount" class="m2-btn relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center text-amber-200 cursor-pointer" title="Montar/Desmontar [H]">
-      <span class="text-sm leading-none">🐎</span>
-      <span class="text-[8px] font-bold">Cavalo</span>
-    </button>
-    <button id="btn-loot" class="m2-btn relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center text-amber-300 cursor-pointer" title="Coletar Drops [Z]">
-      <span class="text-sm leading-none">💰</span>
-      <span class="text-[8px] font-bold">Pegar</span>
-    </button>
-    <button id="btn-pot-hp" class="m2-btn relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center text-rose-300 cursor-pointer" title="Poção Vermelha">
-      <span class="text-sm leading-none">🧪</span>
-      <span id="hud-pot-hp" class="text-[9px] font-extrabold text-rose-200 leading-none">15</span>
-    </button>
-    <button id="btn-pot-mp" class="m2-btn relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center text-sky-300 cursor-pointer" title="Poção Azul">
-      <span class="text-sm leading-none">💧</span>
-      <span id="hud-pot-mp" class="text-[9px] font-extrabold text-sky-200 leading-none">10</span>
-    </button>
-  </div>
-
-  <!-- Linha 5 Skills (1..5) -->
-  <div class="flex items-center gap-1.5 pr-1" id="skill-bar"></div>
-
-  <!-- Ataque Básico Grande -->
-  <button id="btn-attack" class="m2-btn relative w-16 h-16 sm:w-20 sm:h-20 rounded-full border-amber-400 flex flex-col items-center justify-center shadow-[0_0_22px_rgba(200,164,93,0.35)] cursor-pointer" title="Atacar [Espaço]">
-    <span class="text-2xl sm:text-3xl leading-none">⚔️</span>
-    <span class="text-[9px] font-extrabold text-amber-300 uppercase mt-0.5">Atacar</span>
-  </button>
-</div>
-
-<!-- ==================== MODAIS ==================== -->
-
-<!-- MODAL STATUS (C) -->
-<div id="modal-stats" class="modal-box hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-  <div class="m2-panel rounded-2xl max-w-md w-full p-4 sm:p-5">
-    <div class="flex items-center justify-between border-b border-[#c8a45d]/40 pb-2.5 mb-3">
-      <h2 class="font-fantasy text-base sm:text-lg font-bold text-[#e6c47a]">👤 Status do Personagem [C]</h2>
-      <button class="close-modal w-7 h-7 rounded bg-stone-800 text-stone-300 font-bold cursor-pointer">✕</button>
-    </div>
-    <div class="flex items-center justify-between bg-stone-950/90 border border-stone-800 rounded-xl p-2.5 mb-3 text-xs">
-      <span>Classe: <strong id="stat-doctrine" class="text-amber-300">Aprendiz</strong></span>
-      <span>Pontos Disponíveis: <strong id="stat-points" class="text-emerald-400 text-sm">0</strong></span>
-    </div>
-    <div id="stat-alloc-list" class="space-y-2 mb-3 text-xs"></div>
-    <div id="stat-derived" class="bg-stone-950/90 border border-stone-800 rounded-xl p-3 grid grid-cols-2 gap-1.5 text-[11px] text-stone-300"></div>
-  </div>
-</div>
-
-<!-- MODAL INVENTÁRIO 8 SLOTS (I) -->
-<div id="modal-inv" class="modal-box hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-  <div class="m2-panel rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-    <div class="flex items-center justify-between px-4 py-3 border-b border-[#c8a45d]/40">
-      <h2 class="font-fantasy text-base sm:text-lg font-bold text-[#e6c47a]">🎒 Equipamento (8 Slots) & Mochila [I]</h2>
-      <button class="close-modal w-7 h-7 rounded bg-stone-800 text-stone-300 font-bold cursor-pointer">✕</button>
-    </div>
-    <div class="p-4 overflow-y-auto custom-scroll grid grid-cols-1 md:grid-cols-12 gap-4">
-      <div class="md:col-span-5 bg-stone-950/90 border border-stone-800 rounded-xl p-3 flex flex-col gap-2">
-        <div class="text-xs font-fantasy font-bold text-amber-300">Equipados</div>
-        <div id="equipped-slots-ui" class="space-y-1.5 text-xs"></div>
-        <div class="mt-2 pt-2 border-t border-stone-800 flex flex-wrap gap-1.5 text-[11px]">
-          <span class="bg-stone-900 border border-stone-700 px-2 py-1 rounded">📜 Perg. Bênção: <strong id="inv-bless" class="text-amber-300">1</strong></span>
-          <span class="bg-stone-900 border border-stone-700 px-2 py-1 rounded">🔮 Feitiço Item: <strong id="inv-enchant" class="text-purple-300">1</strong></span>
+        <!-- HP Bar -->
+        <div class="w-full h-3.5 bg-black/80 rounded border border-stone-700 overflow-hidden relative">
+          <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-red-700 via-red-600 to-rose-500 transition-all duration-150" style="width:100%"></div>
+          <span id="hud-hp-text" class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow">370 / 370</span>
+        </div>
+        <!-- MP Bar -->
+        <div class="w-full h-3 bg-black/80 rounded border border-stone-700 overflow-hidden relative">
+          <div id="hud-mp-bar" class="h-full bg-gradient-to-r from-blue-800 via-blue-600 to-sky-400 transition-all duration-150" style="width:100%"></div>
+          <span id="hud-mp-text" class="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white drop-shadow">135 / 135</span>
+        </div>
+        <!-- 4 Esferas de XP Clássicas -->
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <span class="text-[9px] text-amber-300/80 font-bold">EXP</span>
+          <div id="xp-balls" class="flex gap-1">
+            <div class="w-3 h-3 rounded-full bg-stone-900 border border-amber-600/70 overflow-hidden relative"><div class="xp-fill absolute bottom-0 left-0 right-0 bg-amber-400" style="height:0%"></div></div>
+            <div class="w-3 h-3 rounded-full bg-stone-900 border border-amber-600/70 overflow-hidden relative"><div class="xp-fill absolute bottom-0 left-0 right-0 bg-amber-400" style="height:0%"></div></div>
+            <div class="w-3 h-3 rounded-full bg-stone-900 border border-amber-600/70 overflow-hidden relative"><div class="xp-fill absolute bottom-0 left-0 right-0 bg-amber-400" style="height:0%"></div></div>
+            <div class="w-3 h-3 rounded-full bg-stone-900 border border-amber-600/70 overflow-hidden relative"><div class="xp-fill absolute bottom-0 left-0 right-0 bg-amber-400" style="height:0%"></div></div>
+          </div>
+          <span id="stat-points-badge" class="hidden ml-auto text-[10px] bg-amber-500 text-black font-bold px-1.5 rounded animate-pulse">+PTS</span>
         </div>
       </div>
-      <div class="md:col-span-7 bg-stone-950/90 border border-stone-800 rounded-xl p-3 flex flex-col">
-        <div class="flex justify-between items-center mb-2 text-xs">
-          <span class="font-fantasy font-bold text-amber-300">Mochila</span>
-          <span id="inv-bag-count" class="text-stone-400">0 / 32</span>
+    </div>
+
+    <!-- Barra Rápida de Menus -->
+    <div class="flex flex-wrap items-center gap-1.5">
+      <div class="m2-panel px-2.5 py-1.5 flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+        <span>🪙</span><span id="hud-yang">500</span><span class="text-[10px] text-amber-200/70">Yang</span>
+      </div>
+      <button onclick="toggleWindow('win-status')" class="m2-btn px-2.5 py-1.5 text-xs font-semibold">👤 Status [C]</button>
+      <button onclick="toggleWindow('win-inv')" class="m2-btn px-2.5 py-1.5 text-xs font-semibold">🎒 Bag [I]</button>
+      <button onclick="toggleWindow('win-skills')" class="m2-btn px-2.5 py-1.5 text-xs font-semibold">⚔️ Skills [K]</button>
+      <button onclick="toggleWindow('win-guide')" class="m2-btn px-2.5 py-1.5 text-xs font-semibold">📜 Yongan</button>
+    </div>
+  </div>
+
+  <!-- Alvo Selecionado (Topo Centro) -->
+  <div id="target-hud" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-20 m2-panel px-4 py-2 min-w-[220px] sm:min-w-[270px] text-center">
+    <div class="flex items-center justify-between text-xs font-bold mb-1">
+      <span id="target-name" class="text-amber-200 font-metin">Cão Selvagem</span>
+      <span id="target-lvl" class="text-amber-400">Nv. 1</span>
+    </div>
+    <div class="w-full h-3 bg-black/90 rounded border border-stone-600 overflow-hidden relative">
+      <div id="target-hp-bar" class="h-full bg-gradient-to-r from-red-800 to-red-500 transition-all duration-100" style="width:100%"></div>
+      <span id="target-hp-text" class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white">130 / 130</span>
+    </div>
+  </div>
+
+  <!-- Minimapa Radar de Yongan (Topo Direito) -->
+  <div class="fixed top-3 right-3 z-20 flex flex-col items-end gap-1.5">
+    <div class="m2-panel px-3 py-1 flex items-center gap-2 text-xs">
+      <span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span>
+      <span class="font-metin font-bold text-amber-200">YONGAN • SHINSOO</span>
+      <button id="btn-audio" onclick="toggleAudio()" class="ml-1 text-amber-300 hover:text-white" title="Alternar Som">🔊</button>
+    </div>
+    <div class="m2-panel p-1.5 relative">
+      <canvas id="minimap-canvas" width="132" height="132" class="rounded-full border border-amber-600/80 block"></canvas>
+      <div id="coords-text" class="text-[10px] text-center text-amber-200/80 mt-1 font-mono">(0, 0)</div>
+    </div>
+  </div>
+
+  <!-- Controles Mobile & Hotkeys (Inferior) -->
+  <div class="fixed bottom-4 left-4 z-20 md:hidden">
+    <div id="joystick-zone" class="w-28 h-28 rounded-full bg-black/45 border-2 border-amber-500/50 relative flex items-center justify-center touch-none">
+      <div id="joystick-knob" class="w-12 h-12 rounded-full bg-gradient-to-b from-amber-500 to-amber-800 border border-amber-200 shadow-lg pointer-events-none"></div>
+    </div>
+  </div>
+
+  <div class="fixed bottom-4 right-4 z-20 flex flex-col items-end gap-2">
+    <!-- Utilidades: Cavalo, Pegar Loot, Poções -->
+    <div class="flex items-center gap-2">
+      <button onclick="toggleMount()" id="btn-mount" class="m2-btn w-12 h-12 rounded-full flex flex-col items-center justify-center text-[10px] font-bold shadow-lg">
+        <span class="text-base leading-none">🐎</span><span>Cavalo</span>
+      </button>
+      <button onclick="pickupNearestLoot()" class="m2-btn w-12 h-12 rounded-full flex flex-col items-center justify-center text-[10px] font-bold shadow-lg">
+        <span class="text-base leading-none">💰</span><span>Pegar</span>
+      </button>
+      <button onclick="usePotion('hp')" class="m2-btn w-12 h-12 rounded-full flex flex-col items-center justify-center text-[10px] font-bold shadow-lg relative">
+        <span class="text-base leading-none">🧪</span><span id="pot-hp-count">15</span>
+      </button>
+      <button onclick="usePotion('mp')" class="m2-btn w-12 h-12 rounded-full flex flex-col items-center justify-center text-[10px] font-bold shadow-lg relative">
+        <span class="text-base leading-none">💧</span><span id="pot-mp-count">10</span>
+      </button>
+    </div>
+
+    <!-- Barra de Skills + Botão Atacar -->
+    <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5">
+        <button onclick="castSkill(0)" id="sk-btn-0" class="m2-btn w-11 h-11 rounded-full flex flex-col items-center justify-center text-xs font-bold relative overflow-hidden">
+          <span>🔥</span><span class="text-[9px] text-amber-300">1</span>
+          <div id="sk-cd-0" class="hidden absolute inset-0 bg-black/75 flex items-center justify-center text-xs text-white"></div>
+        </button>
+        <button onclick="castSkill(1)" id="sk-btn-1" class="m2-btn w-11 h-11 rounded-full flex flex-col items-center justify-center text-xs font-bold relative overflow-hidden">
+          <span>🌪️</span><span class="text-[9px] text-amber-300">2</span>
+          <div id="sk-cd-1" class="hidden absolute inset-0 bg-black/75 flex items-center justify-center text-xs text-white"></div>
+        </button>
+        <button onclick="castSkill(2)" id="sk-btn-2" class="m2-btn w-11 h-11 rounded-full flex flex-col items-center justify-center text-xs font-bold relative overflow-hidden">
+          <span>⚡</span><span class="text-[9px] text-amber-300">3</span>
+          <div id="sk-cd-2" class="hidden absolute inset-0 bg-black/75 flex items-center justify-center text-xs text-white"></div>
+        </button>
+        <button onclick="castSkill(3)" id="sk-btn-3" class="m2-btn w-11 h-11 rounded-full flex flex-col items-center justify-center text-xs font-bold relative overflow-hidden">
+          <span>⚔️</span><span class="text-[9px] text-amber-300">4</span>
+          <div id="sk-cd-3" class="hidden absolute inset-0 bg-black/75 flex items-center justify-center text-xs text-white"></div>
+        </button>
+      </div>
+      <button onmousedown="startAttackHold()" onmouseup="stopAttackHold()" ontouchstart="startAttackHold()" ontouchend="stopAttackHold()" onclick="triggerBasicAttack()"
+        class="w-16 h-16 rounded-full bg-gradient-to-b from-amber-500 via-amber-700 to-amber-950 border-2 border-amber-300 shadow-xl flex flex-col items-center justify-center text-white font-bold active:scale-95">
+        <span class="text-xl leading-none">⚔️</span>
+        <span class="text-[10px] tracking-wider mt-0.5">ATACAR</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Log de Mensagens / Chat Inferior Esquerdo (Desktop) -->
+  <div id="chat-log" class="hidden md:flex fixed bottom-3 left-3 z-20 w-80 h-28 m2-panel p-2 flex-col justify-end overflow-hidden text-[11px] pointer-events-none opacity-90">
+    <div id="chat-messages" class="flex flex-col gap-0.5 overflow-y-auto"></div>
+  </div>
+
+  <!-- JANELA: STATUS DO PERSONAGEM [C] -->
+  <div id="win-status" class="hidden fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-3">
+    <div class="m2-panel w-full max-w-md p-4">
+      <div class="flex items-center justify-between border-b border-amber-800/60 pb-2 mb-3">
+        <h2 class="font-metin text-base font-bold text-amber-300">Status do Guerreiro</h2>
+        <button onclick="toggleWindow('win-status')" class="text-amber-300 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="bg-black/40 p-2.5 rounded border border-stone-800 space-y-2">
+          <div class="flex justify-between text-amber-200 font-bold">
+            <span>Pontos Disponíveis:</span>
+            <span id="st-avail" class="text-amber-400">0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>VIT (Vitalidade): <b id="st-vit" class="text-white">4</b></span>
+            <button onclick="addStat('vit')" class="m2-btn px-2 py-0.5 font-bold">+</button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>INT (Inteligência): <b id="st-int" class="text-white">3</b></span>
+            <button onclick="addStat('int')" class="m2-btn px-2 py-0.5 font-bold">+</button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>STR (Força): <b id="st-str" class="text-white">6</b></span>
+            <button onclick="addStat('str')" class="m2-btn px-2 py-0.5 font-bold">+</button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>DEX (Destreza): <b id="st-dex" class="text-white">3</b></span>
+            <button onclick="addStat('dex')" class="m2-btn px-2 py-0.5 font-bold">+</button>
+          </div>
         </div>
-        <div id="inv-bag-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[48vh] overflow-y-auto custom-scroll pr-1"></div>
+        <div class="bg-black/40 p-2.5 rounded border border-stone-800 space-y-1.5">
+          <div class="text-amber-200 font-bold mb-1">Atributos de Combate</div>
+          <div class="flex justify-between"><span>HP Máx:</span><b id="st-maxhp" class="text-red-400">370</b></div>
+          <div class="flex justify-between"><span>MP Máx:</span><b id="st-maxmp" class="text-sky-400">135</b></div>
+          <div class="flex justify-between"><span>Ataque:</span><b id="st-atk" class="text-amber-300">24 - 30</b></div>
+          <div class="flex justify-between"><span>Defesa:</span><b id="st-def" class="text-emerald-300">14</b></div>
+          <div class="flex justify-between"><span>Vel. Movimento:</span><b id="st-spd" class="text-white">100%</b></div>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- MODAL SKILLS & DOUTRINA (K) -->
-<div id="modal-skills" class="modal-box hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-  <div class="m2-panel rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden">
-    <div class="flex items-center justify-between px-4 py-3 border-b border-[#c8a45d]/40">
-      <h2 class="font-fantasy text-base sm:text-lg font-bold text-[#e6c47a]">📜 Habilidades & Doutrina [K]</h2>
-      <button class="close-modal w-7 h-7 rounded bg-stone-800 text-stone-300 font-bold cursor-pointer">✕</button>
-    </div>
-    <div id="skills-modal-body" class="p-4 overflow-y-auto custom-scroll space-y-3 text-xs"></div>
-  </div>
-</div>
-
-<!-- MODAL MAPAS & TELEPORTE (M) -->
-<div id="modal-map" class="modal-box hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-  <div class="m2-panel rounded-2xl max-w-lg w-full p-4 sm:p-5">
-    <div class="flex items-center justify-between border-b border-[#c8a45d]/40 pb-2.5 mb-3">
-      <h2 class="font-fantasy text-base sm:text-lg font-bold text-[#e6c47a]">🧭 Velho Sábio — Teleporte [M]</h2>
-      <button class="close-modal w-7 h-7 rounded bg-stone-800 text-stone-300 font-bold cursor-pointer">✕</button>
-    </div>
-    <div id="map-list-ui" class="space-y-2.5 text-xs"></div>
-  </div>
-</div>
-
-<!-- MODAL FERREIRO (+0 a +9) -->
-<div id="modal-blacksmith" class="modal-box hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-  <div class="m2-panel rounded-2xl max-w-md w-full p-4 sm:p-5">
-    <div class="flex items-center justify-between border-b border-[#c8a45d]/40 pb-2.5 mb-3">
-      <div>
-        <h2 id="bs-title" class="font-fantasy text-base sm:text-lg font-bold text-[#e6c47a]">⚒️ Ferreiro da Vila</h2>
-        <p id="bs-subtitle" class="text-[11px] text-stone-400">Refina qualquer equipamento equipado até +9.</p>
+  <!-- JANELA: INVENTÁRIO & EQUIPAMENTOS [I] -->
+  <div id="win-inv" class="hidden fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-3">
+    <div class="m2-panel w-full max-w-lg p-4">
+      <div class="flex items-center justify-between border-b border-amber-800/60 pb-2 mb-3">
+        <h2 class="font-metin text-base font-bold text-amber-300">Equipamento & Inventário</h2>
+        <button onclick="toggleWindow('win-inv')" class="text-amber-300 hover:text-white font-bold px-2">✕</button>
       </div>
-      <button class="close-modal w-7 h-7 rounded bg-stone-800 text-stone-300 font-bold cursor-pointer">✕</button>
-    </div>
-    <div class="mb-2.5">
-      <label class="text-[11px] text-stone-400 block mb-1">Escolha o equipamento equipado:</label>
-      <select id="bs-slot-select" class="w-full bg-stone-950 border border-[#c8a45d]/60 rounded-lg p-2 text-xs text-amber-200"></select>
-    </div>
-    <div id="bs-preview" class="bg-stone-950/90 border border-stone-800 rounded-xl p-3 mb-3 text-xs"></div>
-    <label class="flex items-center gap-2 text-xs text-amber-200 mb-3 cursor-pointer">
-      <input id="bs-use-blessing" type="checkbox" class="accent-amber-500">
-      <span>Usar <strong>Pergaminho da Bênção</strong> (evita queda de nível ao falhar) — Disp: <strong id="bs-bless-count">0</strong></span>
-    </label>
-    <div id="bs-feedback" class="hidden mb-3 rounded-lg p-2 text-center text-xs font-bold"></div>
-    <button id="btn-do-refine" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-700 to-yellow-600 text-stone-950 font-extrabold text-sm cursor-pointer">⚒️ Refinar Equipamento</button>
-  </div>
-</div>
-
-<!-- MODAL VENDEDORA & FEITIÇOS -->
-<div id="modal-merchant" class="modal-box hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-  <div class="m2-panel rounded-2xl max-w-md w-full p-4 sm:p-5">
-    <div class="flex items-center justify-between border-b border-[#c8a45d]/40 pb-2.5 mb-3">
-      <h2 class="font-fantasy text-base sm:text-lg font-bold text-[#e6c47a]">🧪 Vendedora Geral</h2>
-      <button class="close-modal w-7 h-7 rounded bg-stone-800 text-stone-300 font-bold cursor-pointer">✕</button>
-    </div>
-    <div id="merchant-items" class="space-y-2 text-xs"></div>
-    <div id="merchant-fb" class="hidden mt-3 rounded-lg p-2 text-center text-xs font-bold"></div>
-  </div>
-</div>
-
-<!-- MODAL BIÓLOGO CHAEGIRAB -->
-<div id="modal-biologist" class="modal-box hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-  <div class="m2-panel rounded-2xl max-w-md w-full p-4 sm:p-5">
-    <div class="flex items-center justify-between border-b border-[#c8a45d]/40 pb-2.5 mb-3">
-      <h2 class="font-fantasy text-base sm:text-lg font-bold text-[#e6c47a]">🌿 Biólogo Chaegirab</h2>
-      <button class="close-modal w-7 h-7 rounded bg-stone-800 text-stone-300 font-bold cursor-pointer">✕</button>
-    </div>
-    <div id="biologist-body" class="text-xs space-y-3"></div>
-  </div>
-</div>
-
-<!-- MODAL OPÇÕES & BACKUP SAVE -->
-<div id="modal-settings" class="modal-box hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-  <div class="m2-panel rounded-2xl max-w-md w-full p-4 sm:p-5 text-xs space-y-3">
-    <div class="flex items-center justify-between border-b border-[#c8a45d]/40 pb-2.5">
-      <h2 class="font-fantasy text-base font-bold text-[#e6c47a]">⚙️ Opções, Controles & Backup</h2>
-      <button class="close-modal w-7 h-7 rounded bg-stone-800 text-stone-300 font-bold cursor-pointer">✕</button>
-    </div>
-    <div class="bg-stone-950/90 border border-stone-800 rounded-xl p-2.5 text-stone-300 space-y-1">
-      <div><strong>PC:</strong> WASD mover • Arrastar mouse câmera • Espaço atacar • 1-5 skills • Z pegar • E falar NPC • H cavalo • C/I/K/M janelas.</div>
-      <div><strong>Mobile:</strong> Analógico esq. • Arrastar tela câmera • Botões dir.</div>
-    </div>
-    <div class="flex gap-2">
-      <button id="btn-toggle-bloom" class="flex-1 py-2 rounded-lg bg-stone-800 border border-[#c8a45d]/50 font-bold text-amber-200 cursor-pointer">✨ Bloom: ON</button>
-      <button id="btn-export-save" class="flex-1 py-2 rounded-lg bg-emerald-900/80 border border-emerald-500/60 font-bold text-emerald-200 cursor-pointer">📤 Exportar Save</button>
-    </div>
-    <div>
-      <textarea id="save-backup-text" rows="3" placeholder="Cole aqui o código de save para importar..." class="w-full bg-stone-950 border border-stone-700 rounded-lg p-2 text-[11px] text-stone-200 font-mono"></textarea>
-      <div class="flex gap-2 mt-1.5">
-        <button id="btn-import-save" class="flex-1 py-1.5 rounded-lg bg-amber-700 text-stone-950 font-bold cursor-pointer">📥 Importar Save</button>
-        <button id="btn-hard-reset" class="py-1.5 px-3 rounded-lg bg-red-950 border border-red-700 text-red-200 font-bold cursor-pointer">Resetar</button>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <!-- Slots Equipados -->
+        <div class="bg-black/40 p-3 rounded border border-stone-800">
+          <div class="text-amber-200 font-bold mb-2">Equipado no Guerreiro</div>
+          <div class="space-y-2">
+            <div class="m2-slot p-2 flex items-center justify-between">
+              <div><span class="text-stone-400 text-[10px] block">ARMA</span><b id="eq-weapon" class="text-amber-300">Espada +0</b></div>
+              <span class="text-lg">⚔️</span>
+            </div>
+            <div class="m2-slot p-2 flex items-center justify-between">
+              <div><span class="text-stone-400 text-[10px] block">ARMADURA</span><b id="eq-armor" class="text-amber-300">Armadura de Monge +0</b></div>
+              <span class="text-lg">🛡️</span>
+            </div>
+            <div class="m2-slot p-2 flex items-center justify-between">
+              <div><span class="text-stone-400 text-[10px] block">ELMO</span><b id="eq-helmet" class="text-stone-300">Elmo Tradicional +0</b></div>
+              <span class="text-lg">🪖</span>
+            </div>
+          </div>
+        </div>
+        <!-- Mochila -->
+        <div class="bg-black/40 p-3 rounded border border-stone-800">
+          <div class="text-amber-200 font-bold mb-2">Mochila (Clique para Equipar/Usar)</div>
+          <div id="inv-grid" class="grid grid-cols-4 gap-1.5 max-h-52 overflow-y-auto"></div>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  <!-- JANELA: HABILIDADES DO GUERREIRO [K] -->
+  <div id="win-skills" class="hidden fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-3">
+    <div class="m2-panel w-full max-w-md p-4">
+      <div class="flex items-center justify-between border-b border-amber-800/60 pb-2 mb-3">
+        <h2 class="font-metin text-base font-bold text-amber-300">Doutrina: Força Corporal</h2>
+        <button onclick="toggleWindow('win-skills')" class="text-amber-300 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <p class="text-[11px] text-amber-200/80 mb-2">Pontos de Habilidade: <b id="sk-points" class="text-amber-400">0</b> (Desbloqueia no Nv. 5 ou com Treinador)</p>
+      <div id="skills-list" class="space-y-2 text-xs"></div>
+    </div>
+  </div>
 
-/**
- * ============================================================================
- * METIN_DATA — BANCO DE DADOS MODULAR (PRONTO PARA JSON / MODELOS .GLB)
- * ============================================================================
- */
-const METIN_DATA = {
-  MODEL_REGISTRY: {
-    // Aponte URLs .glb externas futuramente; null usa as malhas PBR procedurais
-    warrior: null, horse: null, metin: null
-  },
+  <!-- JANELA: INTERAÇÃO COM NPC (Ferreiro, Loja Geral, Cavalariço, Pescador, Mestre) -->
+  <div id="win-npc" class="hidden fixed inset-0 z-40 bg-black/65 flex items-center justify-center p-3">
+    <div class="m2-panel w-full max-w-md p-4">
+      <div class="flex items-center justify-between border-b border-amber-800/60 pb-2 mb-2">
+        <h2 id="npc-modal-title" class="font-metin text-base font-bold text-amber-300">NPC de Yongan</h2>
+        <button onclick="toggleWindow('win-npc')" class="text-amber-300 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <p id="npc-modal-desc" class="text-xs text-stone-300 mb-3"></p>
+      <div id="npc-modal-body" class="space-y-2 text-xs"></div>
+    </div>
+  </div>
 
-  ITEMS_DB: {
-    // Armas
-    sword:       { id: 10,  name: 'Espada',                  slot: 'weapon', reqLv: 1,  minAtk: 12, maxAtk: 17, shape: 'straight', color: 0xe2e8f0 },
-    long_sword:  { id: 20,  name: 'Espada Longa',            slot: 'weapon', reqLv: 5,  minAtk: 22, maxAtk: 30, shape: 'long',     color: 0xf1f5f9 },
-    bamboo_sword:{ id: 40,  name: 'Espada de Bambu',         slot: 'weapon', reqLv: 15, minAtk: 36, maxAtk: 46, shape: 'long',     color: 0xd9f99d },
-    fms:         { id: 290, name: 'Espada de Lua Cheia',     slot: 'weapon', reqLv: 30, minAtk: 56, maxAtk: 74, shape: 'crescent', color: 0x7dd3fc, isLv30: true },
-    rib:         { id: 3210,name: 'Espada de Ferro Vermelho',slot: 'weapon', reqLv: 30, minAtk: 68, maxAtk: 92, shape: 'heavy',    color: 0xfca5a5, isLv30: true },
-    // Armaduras
-    monk_armor:  { id: 11200,name:'Armadura de Monge',       slot: 'armor',  reqLv: 1,  def: 10, hp: 30,  color: 0x78716c, trim: 0xb45309 },
-    iron_armor:  { id: 11210,name:'Armadura de Ferro',       slot: 'armor',  reqLv: 9,  def: 22, hp: 80,  color: 0x475569, trim: 0xeab308 },
-    tiger_armor: { id: 11220,name:'Armadura de Tigre',       slot: 'armor',  reqLv: 18, def: 38, hp: 160, color: 0x9a3412, trim: 0xfbbf24 },
-    dragon_armor:{ id: 11240,name:'Armadura de Dragão',      slot: 'armor',  reqLv: 34, def: 64, hp: 320, color: 0x1e3a8a, trim: 0x38bdf8 },
-    // Elmos
-    trad_helm:   { id: 12200,name:'Elmo Tradicional',        slot: 'helmet', reqLv: 1,  def: 4 },
-    iron_helm:   { id: 12220,name:'Elmo de Ferro',           slot: 'helmet', reqLv: 21, def: 14 },
-    // Escudos
-    battle_shield:{id: 13000,name:'Escudo de Batalha',       slot: 'shield', reqLv: 1,  def: 7 },
-    pent_shield: { id: 13020,name:'Escudo Pentagonal',       slot: 'shield', reqLv: 21, def: 22 },
-    // Joias & Sapatos
-    wood_brace:  { id: 14000,name:'Bracelete de Madeira',    slot: 'bracelet',reqLv: 1, hp: 40, atkSpd: 3 },
-    silver_brace:{ id: 14040,name:'Bracelete de Prata',      slot: 'bracelet',reqLv: 15,hp: 180,atkSpd: 6 },
-    wood_neck:   { id: 16000,name:'Colar de Madeira',        slot: 'necklace',reqLv: 1, crit: 3 },
-    ebony_neck:  { id: 16080,name:'Colar de Ébano',          slot: 'necklace',reqLv: 33,crit: 8, hp: 120 },
-    leather_shoe:{ id: 15000,name:'Sapatos de Couro',        slot: 'shoes',  reqLv: 1,  def: 3, dodge: 2 },
-    phoenix_shoe:{ id: 15160,name:'Sapatos de Fênix',        slot: 'shoes',  reqLv: 35, def: 12, dodge: 8 },
-    // Montarias
-    horse_medal: { id: 50051,name:'Cavalo de Guerra',        slot: 'mount',  reqLv: 1,  speedBonus: 4.2, def: 8 }
-  },
+  <!-- JANELA: GUIA DE YONGAN & ASSETS -->
+  <div id="win-guide" class="hidden fixed inset-0 z-40 bg-black/65 flex items-center justify-center p-3">
+    <div class="m2-panel w-full max-w-md p-4 text-xs space-y-2">
+      <div class="flex items-center justify-between border-b border-amber-800/60 pb-2">
+        <h2 class="font-metin text-base font-bold text-amber-300">Vila 1: Yongan (Reino Shinsoo)</h2>
+        <button onclick="toggleWindow('win-guide')" class="text-amber-300 hover:text-white font-bold px-2">✕</button>
+      </div>
+      <p class="text-stone-300">Bem-vindo a <b>Yongan</b>, a primeira vila do Império Shinsoo.</p>
+      <ul class="list-disc pl-4 space-y-1 text-stone-300">
+        <li><b>Praça Central:</b> Ferreiro (+0 a +9), Loja Geral (Poções), Mercadores, Capitão e Treinadores de Habilidade.</li>
+        <li><b>Margem Sul/Leste:</b> Rio e cais de madeira onde o <b>Pescador</b> observa as águas.</li>
+        <li><b>Curral Oeste:</b> O <b>Cavalariço</b> prepara sua montaria para explorar o vale.</li>
+        <li><b>Campos de Caça:</b> Cães Selvagens, Lobos, Javalis, Ursos, Tigres e as <b>Pedras Metin da Dor, Combate e Batalha</b>.</li>
+        <li><b>Controles:</b> WASD ou clique no chão para andar; arraste com botão direito (ou toque) para girar a câmera; Espaço para atacar.</li>
+      </ul>
+      <div class="bg-black/50 p-2 rounded border border-stone-800 text-[11px] text-amber-200/90">
+        Repositório CDN conectado: <code>Emerson331/metin2-web@main</code> (pastas <code>models/</code> e <code>audio/</code> prontas para receber arquivos externos).
+      </div>
+    </div>
+  </div>
 
-  DOCTRINES: {
-    corpo: {
-      name: 'Guerreiro Corpo',
-      skills: [
-        { id: 'aura',   name: 'Aura da Espada',   icon: '🔥', type: 'buff', cd: 16, mp: 30, desc: 'Aumenta drasticamente o Valor de Ataque físico.' },
-        { id: 'spin',   name: 'Corte Giratório',  icon: '🌪️', type: 'aoe',  cd: 7,  mp: 35, mult: 1.9, radius: 4.8, desc: 'Golpe circular 360° que empurra inimigos.' },
-        { id: 'dash',   name: 'Investida',        icon: '⚡', type: 'line', cd: 8,  mp: 25, mult: 1.65,radius: 5.2, desc: 'Avança rapidamente atordoando os alvos.' },
-        { id: 'thrust', name: 'Estocada',         icon: '🗡️', type: 'aoe',  cd: 6,  mp: 22, mult: 1.55,radius: 3.8, desc: 'Sequência veloz de cortes frontais.' },
-        { id: 'breath', name: 'Sopro da Espada',  icon: '💥', type: 'aoe',  cd: 10, mp: 40, mult: 2.25,radius: 5.5, desc: 'Onda de choque explosiva à frente.' }
-      ]
-    },
-    mental: {
-      name: 'Guerreiro Mental',
-      skills: [
-        { id: 'strong', name: 'Corpo Forte',      icon: '🛡️', type: 'buff', cd: 16, mp: 30, desc: 'Aumenta muito a Defesa e evita empurrões.' },
-        { id: 'spirit', name: 'Golpe Espiritual', icon: '🐉', type: 'aoe',  cd: 8,  mp: 40, mult: 2.45,radius: 5.4, desc: 'Dispara um dragão espiritual devastador.' },
-        { id: 'mighty', name: 'Ataque Poderoso',  icon: '🔨', type: 'aoe',  cd: 7,  mp: 32, mult: 2.05,radius: 4.5, desc: 'Impacto pesado que racha o solo.' },
-        { id: 'strike', name: 'Golpe de Espada',  icon: '✨', type: 'line', cd: 7,  mp: 25, mult: 1.6, radius: 5.5, desc: 'Projétil rápido que atinge alvos distantes.' },
-        { id: 'stomp',  name: 'Tremor de Terra',  icon: '🌋', type: 'aoe',  cd: 9,  mp: 36, mult: 1.95,radius: 5.2, desc: 'Pisoteia o chão acertando todos em volta.' }
-      ]
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // =========================================================================
+    // 1. MANIFESTO DE ASSETS EXTERNOS (GitHub Emerson331/metin2-web via jsDelivr)
+    // =========================================================================
+    const CDN_BASE = 'https://cdn.jsdelivr.net/gh/Emerson331/metin2-web@main';
+    const ASSETS_MANIFEST = {
+      models: {
+        warrior: `${CDN_BASE}/models/warrior.glb`,
+        fms: `${CDN_BASE}/models/fms.glb`,
+        metin_stone: `${CDN_BASE}/models/metin_stone.glb`,
+        horse: `${CDN_BASE}/models/horse.glb`
+      },
+      audio: {
+        yongan_bgm: `${CDN_BASE}/audio/vila1.mp3`
+      }
+    };
+
+    // =========================================================================
+    // 2. SISTEMA DE ÁUDIO (BGM Opcional + Sintetizador WebAudio Offline)
+    // =========================================================================
+    let audioEnabled = true;
+    let audioCtx = null;
+    let bgmAudio = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!bgmAudio) {
+        bgmAudio = new Audio(ASSETS_MANIFEST.audio.yongan_bgm);
+        bgmAudio.loop = true;
+        bgmAudio.volume = 0.25;
+        bgmAudio.play().catch(() => {});
+      }
     }
-  },
 
-  MOBS_DB: {
-    // Vila 1
-    wild_dog:   { name: 'Cão Selvagem',      lv: 1,  hp: 65,   atk: 7,  def: 1,  exp: 24,  yang: [22, 35],   race: 'animal', color: 0x9a6b3e, scale: 0.85 },
-    wolf:       { name: 'Lobo',              lv: 3,  hp: 105,  atk: 12, def: 3,  exp: 42,  yang: [35, 52],   race: 'animal', color: 0x57534e, scale: 1.0 },
-    alpha_wolf: { name: 'Lobo Alfa',         lv: 5,  hp: 165,  atk: 18, def: 5,  exp: 68,  yang: [55, 80],   race: 'animal', color: 0x334155, scale: 1.2 },
-    wild_boar:  { name: 'Javali',            lv: 8,  hp: 230,  atk: 24, def: 8,  exp: 95,  yang: [80, 115],  race: 'animal', color: 0x452719, scale: 1.28, isBoar: true },
-    bear:       { name: 'Urso',              lv: 12, hp: 340,  atk: 32, def: 12, exp: 140, yang: [110, 155], race: 'animal', color: 0x3f2312, scale: 1.45 },
-    tiger:      { name: 'Tigre',             lv: 16, hp: 460,  atk: 42, def: 16, exp: 195, yang: [150, 210], race: 'animal', color: 0xd97706, scale: 1.38 },
-    lykos:      { name: 'Lykos (Chefe)',     lv: 20, hp: 1150, atk: 58, def: 22, exp: 520, yang: [500, 750], race: 'animal', color: 0x1e1b4b, scale: 1.9, isBoss: true },
-    bera:       { name: 'Bera (Chefe)',      lv: 24, hp: 1550, atk: 72, def: 28, exp: 720, yang: [700, 950], race: 'animal', color: 0x4c1d95, scale: 2.05, isBoss: true },
-    // Vila 2
-    savage_inf: { name: 'Soldado Selvagem',  lv: 20, hp: 620,  atk: 54, def: 22, exp: 260, yang: [220, 310], race: 'human',  color: 0x4d7c0f, scale: 1.15, humanoid: true },
-    savage_arc: { name: 'Arqueiro Selvagem', lv: 24, hp: 740,  atk: 66, def: 25, exp: 330, yang: [270, 370], race: 'human',  color: 0x3f6212, scale: 1.15, humanoid: true },
-    savage_gen: { name: 'General Selvagem',  lv: 29, hp: 1120, atk: 84, def: 34, exp: 490, yang: [390, 520], race: 'human',  color: 0x854d0e, scale: 1.35, humanoid: true },
-    mahon:      { name: 'Mahon (Chefe)',     lv: 32, hp: 2400, atk: 108,def: 44, exp: 1200,yang: [1100,1500],race: 'human',  color: 0x991b1b, scale: 1.95, humanoid: true, isBoss: true },
-    // Vale Seungryong
-    black_orc:  { name: 'Orc Negro',         lv: 34, hp: 1550, atk: 112,def: 48, exp: 760, yang: [550, 760], race: 'orc',    color: 0x14532d, scale: 1.48, humanoid: true },
-    esoteric:   { name: 'Fanático Esotérico',lv: 38, hp: 1850, atk: 128,def: 54, exp: 920, yang: [680, 900], race: 'orc',    color: 0x581c87, scale: 1.35, humanoid: true },
-    chief_orc:  { name: 'Chefe Orc',         lv: 44, hp: 4600, atk: 175,def: 76, exp: 2800,yang: [2200,3000],race: 'orc',    color: 0x064e3b, scale: 2.25, humanoid: true, isBoss: true },
-    // Torre do Demônio
-    demon_sol:  { name: 'Soldado Demônio',   lv: 42, hp: 2200, atk: 155,def: 66, exp: 1150,yang: [800, 1100],race: 'undead', color: 0x3f3f46, scale: 1.32, humanoid: true },
-    demon_arc:  { name: 'Arqueiro Demônio',  lv: 46, hp: 2600, atk: 178,def: 72, exp: 1380,yang: [950, 1300],race: 'undead', color: 0x52525b, scale: 1.32, humanoid: true },
-    reaper:     { name: 'Ceifador da Morte', lv: 55, hp: 9200, atk: 265,def: 115,exp: 6800,yang: [5500,8000],race: 'undead', color: 0x09090b, scale: 2.45, humanoid: true, isBoss: true }
-  },
+    window.toggleAudio = function() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('btn-audio').textContent = audioEnabled ? '🔊' : '🔇';
+      if (bgmAudio) {
+        if (audioEnabled) bgmAudio.play().catch(() => {});
+        else bgmAudio.pause();
+      }
+    };
 
-  MAPS_DB: {
-    vila1: {
-      id: 'vila1', name: 'Vila 1 (Yongan)', minLv: 1, label: 'Vila 1 (Lv.1-18)',
-      sky: 0x162230, ground: 0x335026, road: 0x785838, safeRadius: 9.5,
-      packs: [
-        { mob: 'wild_dog', x: 14, z: 12, count: 4 },
-        { mob: 'wolf', x: -16, z: 14, count: 4 },
-        { mob: 'alpha_wolf', x: 24, z: -15, count: 4 },
-        { mob: 'wild_boar', x: -26, z: -18, count: 3 },
-        { mob: 'bear', x: 36, z: 22, count: 3 },
-        { mob: 'tiger', x: -38, z: 24, count: 3 }
-      ],
-      metins: [
-        { name: 'Pedra Metin da Dor', x: 0, z: -26, hp: 460, minion: 'wolf' },
-        { name: 'Pedra Metin do Combate', x: 42, z: -34, hp: 780, minion: 'bear' }
-      ],
-      secretBoss: { mob: 'lykos', x: -48, z: -45 }
-    },
-    vila2: {
-      id: 'vila2', name: 'Vila 2 (Jayang)', minLv: 15, label: 'Vila 2 (Lv.18-35)',
-      sky: 0x241f18, ground: 0x594a2e, road: 0x8c734b, safeRadius: 9.0,
-      packs: [
-        { mob: 'savage_inf', x: 16, z: 14, count: 4 },
-        { mob: 'savage_inf', x: -18, z: 15, count: 4 },
-        { mob: 'savage_arc', x: 26, z: -18, count: 4 },
-        { mob: 'savage_gen', x: -28, z: -22, count: 3 },
-        { mob: 'savage_gen', x: 38, z: 24, count: 3 }
-      ],
-      metins: [
-        { name: 'Pedra Metin da Escuridão', x: 0, z: -28, hp: 1450, minion: 'savage_inf' },
-        { name: 'Pedra Metin do Ciúme', x: -40, z: 32, hp: 2100, minion: 'savage_gen' }
-      ],
-      secretBoss: { mob: 'mahon', x: 46, z: -44 }
-    },
-    vale: {
-      id: 'vale', name: 'Vale Seungryong', minLv: 28, label: 'Vale Orc (Lv.30-50)',
-      sky: 0x132622, ground: 0x264238, road: 0x4b5563, safeRadius: 9.0,
-      packs: [
-        { mob: 'black_orc', x: 18, z: 15, count: 4 },
-        { mob: 'black_orc', x: -20, z: 16, count: 4 },
-        { mob: 'esoteric', x: 28, z: -20, count: 4 },
-        { mob: 'black_orc', x: -32, z: -24, count: 4 }
-      ],
-      metins: [
-        { name: 'Pedra Metin da Alma', x: 0, z: -30, hp: 3400, minion: 'black_orc' }
-      ],
-      secretBoss: { mob: 'chief_orc', x: 0, z: -48 }
-    },
-    torre: {
-      id: 'torre', name: 'Torre do Demônio', minLv: 38, label: 'Torre Demônio (Lv.40+)',
-      sky: 0x140b1c, ground: 0x221d29, road: 0x3b3347, safeRadius: 8.5,
-      isTower: true, packs: [], metins: []
+    function playSfx(type) {
+      if (!audioEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'slash') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.14);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.start(now); osc.stop(now + 0.14);
+      } else if (type === 'hit') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.12);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now); osc.stop(now + 0.12);
+      } else if (type === 'skill') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.28);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now); osc.stop(now + 0.28);
+      } else if (type === 'coin') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(980, now);
+        osc.frequency.setValueAtTime(1320, now + 0.06);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now); osc.stop(now + 0.18);
+      } else if (type === 'levelup') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(330, now);
+        osc.frequency.setValueAtTime(440, now + 0.12);
+        osc.frequency.setValueAtTime(660, now + 0.24);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.start(now); osc.stop(now + 0.5);
+      }
     }
-  },
 
-  UPGRADE_TABLE: [
-    { chance: 95, cost: 120 },
-    { chance: 90, cost: 240 },
-    { chance: 82, cost: 420 },
-    { chance: 72, cost: 700 },
-    { chance: 60, cost: 1100 },
-    { chance: 48, cost: 1750 },
-    { chance: 38, cost: 2600 },
-    { chance: 28, cost: 3900 },
-    { chance: 18, cost: 5800 }
-  ]
-};
+    // =========================================================================
+    // 3. CENA THREE.JS & ILUMINAÇÃO ATMOSFÉRICA DE YONGAN
+    // =========================================================================
+    const canvas = document.getElementById('game-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-// --- ÁUDIO WEB AUDIO API ---
-const AudioFX = {
-  ctx: null, enabled: true,
-  init() {
-    if (!this.enabled) return;
-    try {
-      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (this.ctx.state === 'suspended') this.ctx.resume();
-    } catch (e) {}
-  },
-  play(freq, dur = 0.12, type = 'triangle', gain = 0.11, endFreq = null) {
-    if (!this.enabled) return;
-    this.init();
-    if (!this.ctx) return;
-    try {
-      const t = this.ctx.currentTime;
-      const o = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(freq, t);
-      if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
-      g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(gain, t + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-      o.connect(g); g.connect(this.ctx.destination);
-      o.start(t); o.stop(t + dur + 0.02);
-    } catch (e) {}
-  },
-  slash() { this.play(230, 0.11, 'sawtooth', 0.08, 80); },
-  hit(crit) { crit ? this.play(560, 0.13, 'triangle', 0.14, 940) : this.play(155, 0.08, 'square', 0.07, 65); },
-  skill() { this.play(310, 0.22, 'triangle', 0.12, 620); },
-  coin() { this.play(820, 0.08, 'sine', 0.1, 1240); },
-  levelUp() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.play(f, 0.2, 'triangle', 0.13), i * 90)); },
-  refine(ok) {
-    if (ok) [440, 554, 659].forEach((f, i) => setTimeout(() => this.play(f, 0.16, 'triangle', 0.13), i * 95));
-    else this.play(170, 0.28, 'sawtooth', 0.12, 75);
-  }
-};
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x88b3c8);
+    scene.fog = new THREE.FogExp2(0x9ec2d1, 0.0052);
 
-// --- GERAÇÃO DE EQUIPAMENTOS E BÔNUS ---
-const BONUS_DEFS = [
-  { key: 'maxHp', label: 'Máx. HP', min: 60, max: 220, suf: '' },
-  { key: 'crit', label: 'Chance Crítico', min: 4, max: 12, suf: '%' },
-  { key: 'pierce', label: 'Chance Penetração', min: 4, max: 12, suf: '%' },
-  { key: 'atkSpd', label: 'Veloc. de Ataque', min: 4, max: 10, suf: '%' },
-  { key: 'vsAnimal', label: 'Forte contra Animais', min: 8, max: 20, suf: '%' },
-  { key: 'vsOrc', label: 'Forte contra Orcs', min: 8, max: 20, suf: '%' },
-  { key: 'vsUndead', label: 'Forte contra Mortos-Vivos', min: 8, max: 20, suf: '%' }
-];
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 420);
 
-function rollBonuses(tpl) {
-  const list = [];
-  if (tpl.isLv30) {
-    const avg = Math.floor(-5 + Math.random() * 48); // -5% a +42% Dano Médio
-    const skl = Math.floor(-8 + Math.random() * 28); // -8% a +19% Dano Habilidade
-    if (avg !== 0) list.push({ key: 'avgDmg', label: 'Dano Médio', val: avg, suf: '%' });
-    if (skl !== 0) list.push({ key: 'skillDmg', label: 'Dano de Habilidade', val: skl, suf: '%' });
-  }
-  const count = Math.random() < 0.25 ? 0 : Math.floor(1 + Math.random() * 3);
-  const pool = [...BONUS_DEFS];
-  for (let i = 0; i < count && pool.length > 0; i++) {
-    const idx = Math.floor(Math.random() * pool.length);
-    const b = pool.splice(idx, 1)[0];
-    const val = Math.floor(b.min + Math.random() * (b.max - b.min + 1));
-    list.push({ key: b.key, label: b.label, val, suf: b.suf });
-  }
-  return list;
-}
+    const hemiLight = new THREE.HemisphereLight(0xfff5e0, 0x3b5229, 0.85);
+    scene.add(hemiLight);
 
-function makeItem(itemKey, plus = 0, withBonus = true) {
-  const tpl = METIN_DATA.ITEMS_DB[itemKey] || METIN_DATA.ITEMS_DB.sword;
-  return {
-    uid: `${itemKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-    key: itemKey,
-    name: tpl.name,
-    slot: tpl.slot,
-    reqLv: tpl.reqLv,
-    plus,
-    bonuses: withBonus ? rollBonuses(tpl) : []
-  };
-}
+    const dirLight = new THREE.DirectionalLight(0xffe7bd, 1.35);
+    dirLight.position.set(55, 85, 45);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 10;
+    dirLight.shadow.camera.far = 220;
+    const d = 85;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
 
-function getEquipScaledStats(item) {
-  if (!item) return {};
-  const tpl = METIN_DATA.ITEMS_DB[item.key];
-  const p = item.plus || 0;
-  const mult = 1 + p * 0.22 + Math.pow(p, 1.45) * 0.08;
-  return {
-    minAtk: tpl.minAtk ? Math.round(tpl.minAtk * mult) : 0,
-    maxAtk: tpl.maxAtk ? Math.round(tpl.maxAtk * mult) : 0,
-    def: tpl.def ? Math.round(tpl.def * mult) : 0,
-    hp: tpl.hp ? Math.round(tpl.hp * mult) : 0,
-    crit: tpl.crit ? tpl.crit + p : 0,
-    dodge: tpl.dodge ? tpl.dodge + p : 0,
-    atkSpd: tpl.atkSpd ? tpl.atkSpd + p : 0,
-    speedBonus: tpl.speedBonus || 0
-  };
-}
+    // =========================================================================
+    // 4. TEXTURAS PROCEDURAIS (Chão de Yongan, Pedra da Praça, Telhados, Água)
+    // =========================================================================
+    function createYonganGroundTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 1024;
+      const ctx = c.getContext('2d');
 
-// --- ESTADO GLOBAL DO JOGADOR ---
-const SAVE_KEY = 'metin2_offline_v1_full_save';
+      // Base campestre verde-oliva típica de Shinsoo Yongan
+      ctx.fillStyle = '#4a6b32';
+      ctx.fillRect(0, 0, 1024, 1024);
 
-const State = {
-  level: 1,
-  xp: 0,
-  xpToNext: 100,
-  statPoints: 0,
-  stats: { vit: 4, int: 3, str: 6, dex: 3 },
-  doctrine: null, // null | 'corpo' | 'mental'
-  skills: {}, // { skillId: { lv: 1..17, tier: 'normal'|'M1'|'G1'|'P' } }
-  hp: 300, maxHp: 300,
-  mp: 120, maxMp: 120,
-  yang: 300,
-  potHp: 15,
-  potMp: 10,
-  blessingScrolls: 1,
-  enchantItems: 1,
-  orcTeethDelivered: 0,
-  orcTeethBag: 0,
-  mounted: false,
-  currentMap: 'vila1',
-  towerFloor: 1,
-  towerClearBonus: false,
+      // Variações orgânicas de relva e terra
+      for (let i = 0; i < 4500; i++) {
+        const x = Math.random() * 1024;
+        const y = Math.random() * 1024;
+        const r = 2 + Math.random() * 10;
+        ctx.fillStyle = Math.random() > 0.45 ? 'rgba(62, 92, 40, 0.35)' : 'rgba(96, 122, 56, 0.28)';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
 
-  equipped: {
-    weapon: makeItem('sword', 0, false),
-    armor: makeItem('monk_armor', 0, false),
-    helmet: makeItem('trad_helm', 0, false),
-    shield: makeItem('battle_shield', 0, false),
-    bracelet: makeItem('wood_brace', 0, false),
-    necklace: makeItem('wood_neck', 0, false),
-    shoes: makeItem('leather_shoe', 0, false),
-    mount: makeItem('horse_medal', 0, false)
-  },
-  inventory: [],
+      // Costa / Rio de Yongan no Sul e Leste (como no mapa oficial de Yongan)
+      ctx.fillStyle = '#c2ad7a'; // Margem arenosa/rochosa
+      ctx.beginPath();
+      ctx.moveTo(0, 770);
+      ctx.bezierCurveTo(320, 740, 620, 790, 780, 620);
+      ctx.bezierCurveTo(850, 440, 820, 210, 860, 0);
+      ctx.lineTo(1024, 0);
+      ctx.lineTo(1024, 1024);
+      ctx.lineTo(0, 1024);
+      ctx.closePath();
+      ctx.fill();
 
-  // Runtime combate
-  buffs: { aura: 0, strong: 0 },
-  cooldowns: {},
-  atkCd: 0,
-  swingTimer: 0,
-  spinTimer: 0,
+      // Estradas de terra batida saindo da praça central (512, 512)
+      ctx.strokeStyle = '#9c8359';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 34;
+      const drawRoad = (pts) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.stroke();
+      };
+      // Estrada Norte (para campos de Lobos e Javalis)
+      drawRoad([[512, 512], [505, 360], [470, 210], [440, 40]]);
+      // Estrada Oeste (para Curral do Cavalariço e Ursos/Tigres)
+      drawRoad([[512, 512], [350, 500], [190, 470], [40, 440]]);
+      // Estrada Sul (para o Cais do Pescador)
+      drawRoad([[512, 512], [535, 640], [560, 785]]);
+      // Estrada Leste (para ponte/margem leste)
+      drawRoad([[512, 512], [655, 510], [775, 515]]);
 
-  getTotals() {
-    let eqMinAtk = 0, eqMaxAtk = 0, eqDef = 0, eqHp = 0, eqCrit = 0, eqPierce = 0, eqDodge = 0, eqAtkSpd = 0;
-    let avgDmg = 0, skillDmg = 0, vsAnimal = 0, vsOrc = 0, vsUndead = 0, mountSpd = 0;
+      // Borda suave das estradas
+      ctx.strokeStyle = 'rgba(122, 101, 66, 0.45)';
+      ctx.lineWidth = 44;
+      drawRoad([[512, 512], [505, 360], [470, 210], [440, 40]]);
+      drawRoad([[512, 512], [350, 500], [190, 470], [40, 440]]);
+      drawRoad([[512, 512], [535, 640], [560, 785]]);
 
-    Object.values(this.equipped).forEach(item => {
-      if (!item) return;
-      const st = getEquipScaledStats(item);
-      eqMinAtk += st.minAtk; eqMaxAtk += st.maxAtk; eqDef += st.def; eqHp += st.hp;
-      eqCrit += st.crit; eqDodge += st.dodge; eqAtkSpd += st.atkSpd; mountSpd += st.speedBonus;
-      (item.bonuses || []).forEach(b => {
-        if (b.key === 'maxHp') eqHp += b.val;
-        if (b.key === 'crit') eqCrit += b.val;
-        if (b.key === 'pierce') eqPierce += b.val;
-        if (b.key === 'atkSpd') eqAtkSpd += b.val;
-        if (b.key === 'avgDmg') avgDmg += b.val;
-        if (b.key === 'skillDmg') skillDmg += b.val;
-        if (b.key === 'vsAnimal') vsAnimal += b.val;
-        if (b.key === 'vsOrc') vsOrc += b.val;
-        if (b.key === 'vsUndead') vsUndead += b.val;
+      // Praça Central Pavimentada de Yongan (círculo de pedra cinza-bege)
+      const grad = ctx.createRadialGradient(512, 512, 15, 512, 512, 118);
+      grad.addColorStop(0, '#9e9788');
+      grad.addColorStop(0.85, '#857e70');
+      grad.addColorStop(1, '#666055');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(512, 512, 116, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Desenho de lajes de pedra na praça
+      ctx.strokeStyle = 'rgba(55, 50, 44, 0.35)';
+      ctx.lineWidth = 2;
+      for (let r = 24; r <= 110; r += 22) {
+        ctx.beginPath(); ctx.arc(512, 512, r, 0, Math.PI * 2); ctx.stroke();
+      }
+      for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+        ctx.beginPath();
+        ctx.moveTo(512 + Math.cos(a) * 20, 512 + Math.sin(a) * 20);
+        ctx.lineTo(512 + Math.cos(a) * 114, 512 + Math.sin(a) * 114);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    const WORLD_SIZE = 280;
+    const groundGeo = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, 1, 1);
+    const groundMat = new THREE.MeshStandardMaterial({
+      map: createYonganGroundTexture(),
+      roughness: 0.92,
+      metalness: 0.04
+    });
+    const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+    groundMesh.rotation.x = -Math.PI / 2;
+    groundMesh.receiveShadow = true;
+    scene.add(groundMesh);
+
+    // Água do Rio / Costa de Yongan (Sul e Leste)
+    const waterGeo = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE);
+    const waterMat = new THREE.MeshStandardMaterial({
+      color: 0x1e6b7b,
+      roughness: 0.22,
+      metalness: 0.35,
+      transparent: true,
+      opacity: 0.88
+    });
+    const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+    waterMesh.rotation.x = -Math.PI / 2;
+    waterMesh.position.y = -0.25;
+    scene.add(waterMesh);
+
+    // Função auxiliar para saber se um ponto (x, z) está na água
+    function isWaterAt(x, z) {
+      // Sul (z > 76) ou Leste (x > 82)
+      return z > 78 || x > 84;
+    }
+
+    // =========================================================================
+    // 5. CONSTRUÇÃO DA ARQUITETURA ORIENTAL DE YONGAN (Casas, Portais, Cais)
+    // =========================================================================
+    function createShinsooHouse(w, d, h, hasBanner = true) {
+      const group = new THREE.Group();
+
+      // Base de pedra
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 0.6, 0.6, d + 0.6),
+        new THREE.MeshStandardMaterial({ color: 0x6b665e, roughness: 0.9 })
+      );
+      base.position.y = 0.3;
+      base.castShadow = true; base.receiveShadow = true;
+      group.add(base);
+
+      // Paredes de reboco claro e madeira escura
+      const walls = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshStandardMaterial({ color: 0xd9ccb4, roughness: 0.85 })
+      );
+      walls.position.y = 0.6 + h / 2;
+      walls.castShadow = true; walls.receiveShadow = true;
+      group.add(walls);
+
+      // Pilares de madeira nos cantos
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x472916, roughness: 0.8 });
+      const offsets = [[-w/2, -d/2], [w/2, -d/2], [-w/2, d/2], [w/2, d/2]];
+      offsets.forEach(([ox, oz]) => {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.45, h + 0.2, 0.45), pillarMat);
+        p.position.set(ox, 0.6 + h / 2, oz);
+        p.castShadow = true;
+        group.add(p);
+      });
+
+      // Telhado oriental curvo em duas camadas
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0x2a323d, roughness: 0.65 });
+      const roof1 = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.82, 2.2, 4), roofMat);
+      roof1.position.y = 0.6 + h + 1.0;
+      roof1.rotation.y = Math.PI / 4;
+      roof1.castShadow = true;
+      group.add(roof1);
+
+      const roof2 = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.45, 1.4, 4), roofMat);
+      roof2.position.y = 0.6 + h + 2.2;
+      roof2.rotation.y = Math.PI / 4;
+      roof2.castShadow = true;
+      group.add(roof2);
+
+      // Estandartes vermelhos do Reino Shinsoo
+      if (hasBanner) {
+        const bannerMat = new THREE.MeshStandardMaterial({ color: 0x9e1b1b, side: THREE.DoubleSide });
+        [-w * 0.32, w * 0.32].forEach(bx => {
+          const banner = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 2.1), bannerMat);
+          banner.position.set(bx, 0.6 + h * 0.55, d / 2 + 0.08);
+          group.add(banner);
+        });
+      }
+
+      return group;
+    }
+
+    function createToriiGate() {
+      const g = new THREE.Group();
+      const redWood = new THREE.MeshStandardMaterial({ color: 0x8f1d14, roughness: 0.7 });
+      const darkCap = new THREE.MeshStandardMaterial({ color: 0x22262e, roughness: 0.6 });
+
+      [-2.6, 2.6].forEach(px => {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 5.2, 10), redWood);
+        col.position.set(px, 2.6, 0);
+        col.castShadow = true;
+        g.add(col);
+      });
+
+      const beam1 = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.42, 0.55), darkCap);
+      beam1.position.set(0, 5.1, 0);
+      beam1.castShadow = true;
+      g.add(beam1);
+
+      const beam2 = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.32, 0.4), redWood);
+      beam2.position.set(0, 4.1, 0);
+      g.add(beam2);
+
+      return g;
+    }
+
+    // Casas e construções ao redor da Praça de Yongan (deixando as 4 estradas livres)
+    const buildingsData = [
+      { x: -19, z: -18, w: 8, d: 6, h: 3.6, rot: 0.45 },
+      { x: 19, z: -18, w: 8.5, d: 6.5, h: 3.8, rot: -0.45 },
+      { x: -21, z: 16, w: 7.5, d: 6, h: 3.5, rot: 2.5 },
+      { x: 20, z: 17, w: 8, d: 6, h: 3.5, rot: -2.5 },
+      { x: -32, z: -6, w: 7, d: 5.5, h: 3.4, rot: 1.57 },
+      { x: 31, z: -7, w: 7, d: 5.5, h: 3.4, rot: -1.57 }
+    ];
+    buildingsData.forEach(b => {
+      const house = createShinsooHouse(b.w, b.d, b.h, true);
+      house.position.set(b.x, 0, b.z);
+      house.rotation.y = b.rot;
+      scene.add(house);
+    });
+
+    // Portais Torii nas saídas da praça de Yongan
+    const gateNorth = createToriiGate(); gateNorth.position.set(0, 0, -31); scene.add(gateNorth);
+    const gateWest = createToriiGate(); gateWest.position.set(-31, 0, 0); gateWest.rotation.y = Math.PI / 2; scene.add(gateWest);
+    const gateSouth = createToriiGate(); gateSouth.position.set(2, 0, 31); scene.add(gateSouth);
+
+    // Cais de Madeira do Pescador no Sul (z = 74 até 84 sobre a água)
+    const pierGroup = new THREE.Group();
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4728, roughness: 0.85 });
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.3, 12), woodMat);
+    deck.position.set(12, 0.35, 78);
+    deck.castShadow = true; deck.receiveShadow = true;
+    pierGroup.add(deck);
+    [-1.9, 1.9].forEach(px => {
+      [73, 78, 83].forEach(pz => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 1.6, 8), woodMat);
+        post.position.set(12 + px, 0.5, pz);
+        pierGroup.add(post);
       });
     });
+    scene.add(pierGroup);
 
-    const bioAtk = this.orcTeethDelivered >= 10 ? 35 : this.orcTeethDelivered * 2;
-    const bioDef = this.orcTeethDelivered >= 5 ? 18 : 0;
-
-    this.maxHp = 140 + this.stats.vit * 40 + (this.level - 1) * 25 + eqHp;
-    this.maxMp = 60 + this.stats.int * 25 + (this.level - 1) * 12;
-    this.hp = Math.min(this.hp, this.maxHp);
-    this.mp = Math.min(this.mp, this.maxMp);
-
-    const auraLv = this.skills.aura ? this.skills.aura.lv : 0;
-    const auraBonus = this.buffs.aura > 0 ? Math.round(18 + auraLv * 4.5 + this.stats.str * 1.1) : 0;
-    const strongLv = this.skills.strong ? this.skills.strong.lv : 0;
-    const strongBonus = this.buffs.strong > 0 ? Math.round(20 + strongLv * 4.2 + this.stats.vit * 0.9) : 0;
-
-    const baseAtk = Math.round(this.stats.str * 2.2 + this.stats.dex * 1.4 + bioAtk + auraBonus);
-    const minAtk = Math.max(5, Math.round((baseAtk + eqMinAtk) * (1 + avgDmg / 100)));
-    const maxAtk = Math.max(8, Math.round((baseAtk + eqMaxAtk) * (1 + avgDmg / 100)));
-    const def = this.stats.vit + Math.floor(this.stats.dex * 0.5) + eqDef + bioDef + strongBonus;
-    const magicPower = Math.round(this.stats.int * 2.6 + (1 + skillDmg / 100) * 15);
-    const crit = Math.min(85, 8 + this.stats.dex * 0.4 + eqCrit);
-    const dodge = Math.min(60, this.stats.dex * 0.35 + eqDodge);
-
-    return { minAtk, maxAtk, def, magicPower, crit, pierce: eqPierce, dodge, atkSpd: eqAtkSpd, skillDmg, vsAnimal, vsOrc, vsUndead, mountSpd };
-  }
-};
-
-function saveProgress(notify = false) {
-  try {
-    const data = {
-      level: State.level, xp: State.xp, xpToNext: State.xpToNext, statPoints: State.statPoints,
-      stats: State.stats, doctrine: State.doctrine, skills: State.skills,
-      hp: State.hp, mp: State.mp, yang: State.yang, potHp: State.potHp, potMp: State.potMp,
-      blessingScrolls: State.blessingScrolls, enchantItems: State.enchantItems,
-      orcTeethDelivered: State.orcTeethDelivered, orcTeethBag: State.orcTeethBag,
-      currentMap: State.currentMap, equipped: State.equipped, inventory: State.inventory
-    };
-    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-    if (notify) showBanner('PROGRESSO SALVO!', 'text-emerald-300');
-  } catch (e) {}
-}
-
-function loadProgress(rawObj = null) {
-  try {
-    const d = rawObj || JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (!d) return;
-    Object.assign(State, {
-      level: d.level || 1, xp: d.xp || 0, xpToNext: d.xpToNext || 100, statPoints: d.statPoints || 0,
-      stats: d.stats || State.stats, doctrine: d.doctrine || null, skills: d.skills || {},
-      yang: d.yang ?? 300, potHp: d.potHp ?? 15, potMp: d.potMp ?? 10,
-      blessingScrolls: d.blessingScrolls ?? 1, enchantItems: d.enchantItems ?? 1,
-      orcTeethDelivered: d.orcTeethDelivered || 0, orcTeethBag: d.orcTeethBag || 0,
-      currentMap: d.currentMap && METIN_DATA.MAPS_DB[d.currentMap] ? d.currentMap : 'vila1',
-      equipped: d.equipped || State.equipped,
-      inventory: Array.isArray(d.inventory) ? d.inventory : []
-    });
-    State.getTotals();
-    State.hp = Math.min(State.maxHp, d.hp ?? State.maxHp);
-    State.mp = Math.min(State.maxMp, d.mp ?? State.maxMp);
-  } catch (e) {}
-}
-loadProgress();
-
-// --- CENA THREE.JS, TEXTURAS PROCEDURAIS PBR & BLOOM ---
-const canvas = document.getElementById('game-canvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 220);
-
-const pmrem = new THREE.PMREMGenerator(renderer);
-const envSc = new THREE.Scene();
-envSc.background = new THREE.Color(0x3a4a60);
-scene.environment = pmrem.fromScene(envSc).texture;
-
-let bloomOn = true;
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.52, 0.45, 0.82);
-composer.addPass(bloomPass);
-
-const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x26331e, 0.78);
-scene.add(hemiLight);
-const dirLight = new THREE.DirectionalLight(0xffe9c4, 1.25);
-dirLight.position.set(35, 55, 28);
-dirLight.castShadow = true;
-dirLight.shadow.mapSize.set(1024, 1024);
-dirLight.shadow.camera.left = -52; dirLight.shadow.camera.right = 52;
-dirLight.shadow.camera.top = 52; dirLight.shadow.camera.bottom = -52;
-scene.add(dirLight);
-
-function makeGroundTex(hexBase) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#' + hexBase.toString(16).padStart(6, '0');
-  ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 3200; i++) {
-    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.12)';
-    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 4);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(28, 28);
-  return t;
-}
-
-const WORLD_RADIUS = 72;
-const groundMat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0.04 });
-const groundMesh = new THREE.Mesh(new THREE.CircleGeometry(WORLD_RADIUS, 56), groundMat);
-groundMesh.rotation.x = -Math.PI / 2;
-groundMesh.receiveShadow = true;
-scene.add(groundMesh);
-
-const plazaMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.8 });
-const plazaMesh = new THREE.Mesh(new THREE.CircleGeometry(9.5, 36), plazaMat);
-plazaMesh.rotation.x = -Math.PI / 2;
-plazaMesh.position.y = 0.02;
-plazaMesh.receiveShadow = true;
-scene.add(plazaMesh);
-
-const mapPropsGroup = new THREE.Group();
-scene.add(mapPropsGroup);
-
-// --- PERSONAGEM GUERREIRO + CAVALO DE GUERRA ---
-const playerGroup = new THREE.Group();
-scene.add(playerGroup);
-
-const warriorRig = new THREE.Group();
-playerGroup.add(warriorRig);
-
-const armorMat = new THREE.MeshStandardMaterial({ color: 0x78716c, metalness: 0.75, roughness: 0.3 });
-const trimMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.88, roughness: 0.2 });
-
-const legGeo = new THREE.CylinderGeometry(0.14, 0.12, 0.72, 10);
-const legMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.8 });
-const legL = new THREE.Mesh(legGeo, legMat); legL.position.set(-0.2, 0.36, 0);
-const legR = new THREE.Mesh(legGeo, legMat); legR.position.set(0.2, 0.36, 0);
-warriorRig.add(legL, legR);
-
-const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.38, 0.96, 12), armorMat);
-torso.position.y = 1.12; torso.castShadow = true;
-warriorRig.add(torso);
-
-[-1, 1].forEach(s => {
-  const p = new THREE.Mesh(new THREE.SphereGeometry(0.27, 10, 10), armorMat);
-  p.position.set(s * 0.54, 1.48, 0); p.scale.set(1.1, 0.8, 1.05);
-  warriorRig.add(p);
-});
-
-const cape = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.1, 0.06), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.85 }));
-cape.position.set(0, 1.02, -0.42); cape.rotation.x = 0.16;
-warriorRig.add(cape);
-
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfed7aa }));
-head.position.y = 1.84;
-const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.6), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.88, roughness: 0.2 }));
-helmet.position.y = 1.88;
-const crest = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.42), trimMat);
-crest.position.set(0, 2.22, -0.02);
-warriorRig.add(head, helmet, crest);
-
-const swordPivot = new THREE.Group();
-swordPivot.position.set(0.58, 1.2, 0.12);
-warriorRig.add(swordPivot);
-
-const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.09, 0.12), trimMat);
-hilt.position.set(0, 0, 0.34);
-swordPivot.add(hilt);
-
-const bladeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.94, roughness: 0.14 });
-const bladeStraight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 1.7), bladeMat);
-bladeStraight.position.set(0, 0, 1.2);
-
-const cShape = new THREE.Shape();
-cShape.moveTo(0, 0); cShape.quadraticCurveTo(0.25, 0.88, 0.05, 1.9); cShape.quadraticCurveTo(-0.08, 0.9, -0.08, 0);
-const cGeo = new THREE.ExtrudeGeometry(cShape, { depth: 0.035, bevelEnabled: false });
-cGeo.rotateX(Math.PI / 2); cGeo.rotateZ(Math.PI / 2);
-const bladeCrescent = new THREE.Mesh(cGeo, bladeMat);
-bladeCrescent.position.set(0, 0, 0.36); bladeCrescent.visible = false;
-swordPivot.add(bladeStraight, bladeCrescent);
-
-const swordLight = new THREE.PointLight(0xffaa00, 0, 6);
-swordLight.position.set(0, 0.35, 1.25);
-swordPivot.add(swordLight);
-
-// Cavalo de Guerra 3D
-const horseRig = new THREE.Group();
-horseRig.visible = false;
-playerGroup.add(horseRig);
-const hMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.72 });
-const hBody = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.72, 1.65), hMat); hBody.position.y = 1.05; hBody.castShadow = true;
-const hNeck = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.78, 0.48), hMat); hNeck.position.set(0, 1.55, 0.72); hNeck.rotation.x = 0.35;
-const hHead = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.62), hMat); hHead.position.set(0, 1.85, 1.05);
-horseRig.add(hBody, hNeck, hHead);
-const horseLegs = [];
-[[-0.26, 0.58], [0.26, 0.58], [-0.26, -0.58], [0.26, -0.58]].forEach(([lx, lz]) => {
-  const hl = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.75, 0.16), hMat);
-  hl.position.set(lx, 0.38, lz); horseRig.add(hl); horseLegs.push(hl);
-});
-
-const slashMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0 });
-const slashArc = new THREE.Mesh(new THREE.RingGeometry(1.15, 3.1, 28, 1, -Math.PI * 0.48, Math.PI * 0.96), slashMat);
-slashArc.rotation.x = -Math.PI / 2; slashArc.rotation.z = Math.PI / 2; slashArc.position.y = 1.05;
-playerGroup.add(slashArc);
-
-function syncVisuals() {
-  const wepTpl = METIN_DATA.ITEMS_DB[State.equipped.weapon.key] || METIN_DATA.ITEMS_DB.sword;
-  const armTpl = METIN_DATA.ITEMS_DB[State.equipped.armor.key] || METIN_DATA.ITEMS_DB.monk_armor;
-  armorMat.color.setHex(armTpl.color);
-  trimMat.color.setHex(armTpl.trim);
-
-  bladeStraight.visible = wepTpl.shape !== 'crescent';
-  bladeCrescent.visible = wepTpl.shape === 'crescent';
-  bladeStraight.scale.set(wepTpl.shape === 'heavy' ? 1.55 : 1.0, 1, wepTpl.shape === 'long' || wepTpl.shape === 'heavy' ? 1.16 : 0.96);
-
-  horseRig.visible = State.mounted;
-  warriorRig.position.y = State.mounted ? 0.78 : 0;
-
-  if (State.buffs.aura > 0) {
-    bladeMat.color.setHex(0xffedd5); bladeMat.emissive.setHex(0xef4444); bladeMat.emissiveIntensity = 2.1;
-    swordLight.color.setHex(0xff3300); swordLight.intensity = 2.4;
-    return;
-  }
-  const p = State.equipped.weapon.plus || 0;
-  if (p <= 3) { bladeMat.color.setHex(wepTpl.color); bladeMat.emissive.setHex(0); bladeMat.emissiveIntensity = 0; swordLight.intensity = 0; }
-  else if (p <= 6) { bladeMat.color.setHex(0x7dd3fc); bladeMat.emissive.setHex(0x0ea5e9); bladeMat.emissiveIntensity = 0.9; swordLight.color.setHex(0x38bdf8); swordLight.intensity = 1.1; }
-  else if (p <= 8) { bladeMat.color.setHex(0xfde68a); bladeMat.emissive.setHex(0xf59e0b); bladeMat.emissiveIntensity = 1.5; swordLight.color.setHex(0xf59e0b); swordLight.intensity = 1.7; }
-  else { bladeMat.color.setHex(0xfecaca); bladeMat.emissive.setHex(0xff1e1e); bladeMat.emissiveIntensity = 2.4; swordLight.color.setHex(0xff2a2a); swordLight.intensity = 2.6; }
-}
-
-// --- GERENCIADOR DE MAPAS, NPCS, INIMIGOS E TORRE DO DEMÔNIO ---
-const npcs = [];
-const enemies = [];
-const drops = [];
-let respawnTimers = [];
-
-function clearMapEntities() {
-  respawnTimers.forEach(t => clearTimeout(t));
-  respawnTimers = [];
-  npcs.forEach(n => scene.remove(n.mesh)); npcs.length = 0;
-  enemies.forEach(e => scene.remove(e.mesh)); enemies.length = 0;
-  drops.forEach(d => scene.remove(d.mesh)); drops.length = 0;
-  while (mapPropsGroup.children.length > 0) mapPropsGroup.remove(mapPropsGroup.children[0]);
-}
-
-function addNPC(id, label, icon, x, z, color) {
-  const g = new THREE.Group(); g.position.set(x, 0, z);
-  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.56, 1.5, 10), new THREE.MeshStandardMaterial({ color, roughness: 0.7 }));
-  b.position.y = 0.75; b.castShadow = true;
-  const h = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfed7aa }));
-  h.position.y = 1.75;
-  g.add(b, h);
-  scene.add(g);
-  npcs.push({ id, label, icon, mesh: g });
-}
-
-function createEnemyMesh(cfg) {
-  const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({
-    color: cfg.color,
-    emissive: cfg.isBoss ? 0x4c1d95 : 0x000000,
-    emissiveIntensity: cfg.isBoss ? 0.65 : 0,
-    roughness: 0.78
-  });
-
-  if (cfg.humanoid) {
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 1.35, 10), mat); body.position.y = 0.85; body.castShadow = true;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), mat); head.position.y = 1.78;
-    const wep = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.35, 0.14), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8 }));
-    wep.position.set(0.55, 1.1, 0.35); wep.rotation.x = 0.5;
-    g.add(body, head, wep);
-  } else {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.55, 1.24), mat); body.position.y = 0.56; body.castShadow = true;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.52), mat); head.position.set(0, 0.8, 0.74);
-    g.add(body, head);
-  }
-
-  const eyeMat = new THREE.MeshStandardMaterial({ color: cfg.isBoss ? 0xfde047 : 0xef4444, emissive: 0xdc2626, emissiveIntensity: 1.8 });
-  const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), eyeMat);
-  e1.position.set(-0.14, cfg.humanoid ? 1.82 : 0.86, cfg.humanoid ? 0.28 : 0.98);
-  const e2 = e1.clone(); e2.position.x = 0.14;
-  g.add(e1, e2);
-
-  g.scale.setScalar(cfg.scale);
-  const yHp = (cfg.humanoid ? 2.35 : 1.48) / cfg.scale;
-  const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(1.1 / cfg.scale, 0.13 / cfg.scale), new THREE.MeshBasicMaterial({ color: 0x111115, side: THREE.DoubleSide }));
-  hpBg.position.y = yHp;
-  const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(1.04 / cfg.scale, 0.09 / cfg.scale), new THREE.MeshBasicMaterial({ color: cfg.isBoss ? 0xf59e0b : 0xdc2626, side: THREE.DoubleSide }));
-  hpFill.position.set(0, yHp, 0.01);
-  g.add(hpBg, hpFill);
-  return { g, hpFill };
-}
-
-function spawnMob(mobKey, x, z, packId = 0) {
-  const cfg = METIN_DATA.MOBS_DB[mobKey];
-  const { g, hpFill } = createEnemyMesh(cfg);
-  g.position.set(x, 0, z);
-  scene.add(g);
-  const mob = {
-    kind: 'mob', mobKey, cfg, packId, mesh: g, hpBar: hpFill,
-    hp: cfg.hp, maxHp: cfg.hp, spawnPos: new THREE.Vector3(x, 0, z),
-    patrol: new THREE.Vector3(x, 0, z), agro: !!cfg.isBoss || State.currentMap === 'torre',
-    atkTimer: 0, kb: new THREE.Vector3()
-  };
-  enemies.push(mob);
-  return mob;
-}
-
-function spawnMetin(name, x, z, hp, minionKey) {
-  const g = new THREE.Group(); g.position.set(x, 0, z);
-  const crystal = new THREE.Mesh(
-    new THREE.OctahedronGeometry(1.55, 0),
-    new THREE.MeshStandardMaterial({ color: 0x2e1065, emissive: 0xa855f7, emissiveIntensity: 1.5, metalness: 0.7, roughness: 0.2 })
-  );
-  crystal.position.y = 1.65; crystal.scale.set(0.85, 1.48, 0.85); crystal.castShadow = true;
-  const ring = new THREE.Mesh(new THREE.RingGeometry(1.65, 2.35, 24), new THREE.MeshBasicMaterial({ color: 0xc084fc, side: THREE.DoubleSide, transparent: true, opacity: 0.6 }));
-  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04;
-  const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.2), new THREE.MeshBasicMaterial({ color: 0x09090b, side: THREE.DoubleSide })); hpBg.position.y = 3.85;
-  const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(2.02, 0.14), new THREE.MeshBasicMaterial({ color: 0xd946ef, side: THREE.DoubleSide })); hpFill.position.set(0, 3.85, 0.01);
-  g.add(crystal, ring, hpBg, hpFill);
-  scene.add(g);
-  enemies.push({ kind: 'metin', name, minionKey, mesh: g, crystal, hpBar: hpFill, hp, maxHp: hp, lastSpawn: hp });
-}
-
-function startTowerFloor(floor) {
-  State.towerFloor = floor;
-  State.towerClearBonus = false;
-  document.getElementById('tower-hud').classList.remove('hidden');
-  document.getElementById('tower-floor-txt').textContent = `${floor}º Andar`;
-
-  if (floor === 1) {
-    spawnMetin('Pedra Metin da Dureza (Andar 1)', 0, -22, 3200, 'demon_sol');
-    for (let i = 0; i < 6; i++) spawnMob('demon_sol', (Math.random() - 0.5) * 26, -15 - Math.random() * 18);
-  } else if (floor === 2) {
-    for (let i = 0; i < 5; i++) spawnMob('demon_sol', -15 + i * 7, -18);
-    for (let i = 0; i < 5; i++) spawnMob('demon_arc', -15 + i * 7, -28);
-  } else {
-    showBanner('TOPO DA TORRE: CEIFADOR DA MORTE!', 'text-purple-300');
-    spawnMob('reaper', 0, -28);
-    for (let i = 0; i < 4; i++) spawnMob('demon_arc', -14 + i * 9, -22);
-  }
-}
-
-function loadMap(mapId) {
-  const m = METIN_DATA.MAPS_DB[mapId] || METIN_DATA.MAPS_DB.vila1;
-  State.currentMap = m.id;
-  clearMapEntities();
-
-  scene.background = new THREE.Color(m.sky);
-  scene.fog = new THREE.FogExp2(m.sky, 0.011);
-  groundMat.map = makeGroundTex(m.ground);
-  groundMat.needsUpdate = true;
-
-  playerGroup.position.set(0, 0, 3);
-  document.getElementById('hud-map-badge').textContent = m.label;
-  document.getElementById('tower-hud').classList.add('hidden');
-
-  // Decoração procedural do mapa
-  for (let i = 0; i < 42; i++) {
-    const a = (i / 42) * Math.PI * 2 + Math.random() * 0.15;
-    const d = 14 + Math.random() * 50;
-    const px = Math.cos(a) * d, pz = Math.sin(a) * d;
-    const prop = m.id === 'torre'
-      ? new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 5.2, 8), new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.7 }))
-      : new THREE.Mesh(new THREE.ConeGeometry(1.8, 3.8, 7), new THREE.MeshStandardMaterial({ color: m.id === 'vila2' ? 0x4d5e2a : 0x1e4620 }));
-    prop.position.set(px, m.id === 'torre' ? 2.6 : 1.9, pz);
-    prop.castShadow = true;
-    mapPropsGroup.add(prop);
-  }
-
-  // NPCs na praça
-  addNPC('blacksmith', 'Ferreiro [E]', '⚒️', -4.2, -3.5, 0x7c2d12);
-  addNPC('merchant', 'Vendedora [E]', '🧪', 4.2, -3.5, 0x0f766e);
-  addNPC('teleporter', 'Velho Sábio (Mapas) [E]', '🧭', 0, -5.5, 0x1d4ed8);
-  if (m.id === 'vila1') {
-    addNPC('trainer', 'Mestre Doutrinas [E]', '📜', -5.5, 1.5, 0xb45309);
-    addNPC('biologist', 'Biólogo Chaegirab [E]', '🌿', 5.5, 1.5, 0x15803d);
-  }
-
-  if (m.isTower) {
-    startTowerFloor(1);
-  } else {
-    m.packs.forEach((p, idx) => {
-      const spawnFn = () => {
-        for (let i = 0; i < p.count; i++) {
-          const ang = (i / p.count) * Math.PI * 2;
-          spawnMob(p.mob, p.x + Math.cos(ang) * 2.2, p.z + Math.sin(ang) * 2.2, idx + 1);
-        }
-      };
-      spawnFn();
-    });
-    m.metins.forEach(mt => spawnMetin(mt.name, mt.x, mt.z, mt.hp, mt.minion));
-    if (m.secretBoss) {
-      spawnMob(m.secretBoss.mob, m.secretBoss.x, m.secretBoss.z, 0);
+    // Curral do Cavalariço no Oeste (-42, -10)
+    const corralGroup = new THREE.Group();
+    for (let i = -6; i <= 6; i += 3) {
+      [[-48, -16 + i], [-36, -16 + i], [-42 + i, -22], [-42 + i, -10]].forEach(([fx, fz]) => {
+        if (Math.abs(fx - (-36)) < 0.5 && Math.abs(fz - (-16)) < 2.5) return; // Porteira
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.5, 6), woodMat);
+        post.position.set(fx, 0.75, fz);
+        corralGroup.add(post);
+      });
     }
-  }
+    scene.add(corralGroup);
 
-  saveProgress(false);
-  updateHUD();
-}
+    // Árvores orgânicas, Rochas e Veios de Minério de Yongan
+    function createTree(x, z, isPine = false) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.45, 3.2, 7),
+        new THREE.MeshStandardMaterial({ color: 0x4f3520, roughness: 0.9 })
+      );
+      trunk.position.y = 1.6;
+      trunk.castShadow = true;
+      g.add(trunk);
 
-// --- LOOT E DROPS ---
-function spawnDrop(x, z, payload, color = 0xfacc15) {
-  const mesh = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.34, 0),
-    new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.2, metalness: 0.7, roughness: 0.2 })
-  );
-  mesh.position.set(x + (Math.random() - 0.5) * 1.8, 0.36, z + (Math.random() - 0.5) * 1.8);
-  scene.add(mesh);
-  drops.push({ mesh, payload });
-}
-
-function collectDrops() {
-  AudioFX.init();
-  let gotAny = false;
-  for (let i = drops.length - 1; i >= 0; i--) {
-    const d = drops[i];
-    if (playerGroup.position.distanceTo(d.mesh.position) <= 7.2) {
-      const p = d.payload;
-      if (p.type === 'yang') { State.yang += p.val; floatText(`+${p.val} Yang`, playerGroup.position, '#facc15', '14px'); gotAny = true; }
-      else if (p.type === 'potHp') { State.potHp += p.val; floatText(`+${p.val} Poção HP`, playerGroup.position, '#fda4af', '13px'); gotAny = true; }
-      else if (p.type === 'potMp') { State.potMp += p.val; floatText(`+${p.val} Poção MP`, playerGroup.position, '#93c5fd', '13px'); gotAny = true; }
-      else if (p.type === 'tooth') { State.orcTeethBag += 1; floatText(`+1 Dente de Orc!`, playerGroup.position, '#86efac', '14px'); gotAny = true; }
-      else if (p.type === 'blessing') { State.blessingScrolls += 1; floatText(`+1 Pergaminho da Bênção!`, playerGroup.position, '#fde047', '14px'); gotAny = true; }
-      else if (p.type === 'enchant') { State.enchantItems += 1; floatText(`+1 Feitiço de Item!`, playerGroup.position, '#d8b4fe', '14px'); gotAny = true; }
-      else if (p.type === 'book') {
-        if (State.inventory.length < 32) {
-          State.inventory.push({ uid: `bk_${Date.now()}_${Math.random()}`, isBook: true, skillId: p.skillId, name: `Livro: ${p.skillName}` });
-          floatText(`Drop: Livro ${p.skillName}`, playerGroup.position, '#f0abfc', '14px');
-          gotAny = true;
-        }
-      } else if (p.type === 'soulStone') {
-        if (State.inventory.length < 32) {
-          State.inventory.push({ uid: `ss_${Date.now()}_${Math.random()}`, isSoulStone: true, name: 'Pedra da Alma' });
-          floatText(`Drop: Pedra da Alma!`, playerGroup.position, '#fde047', '15px');
-          gotAny = true;
-        }
-      } else if (p.type === 'equip') {
-        if (State.inventory.length < 32) {
-          State.inventory.push(p.item);
-          floatText(`Drop: ${p.item.name} +${p.item.plus}`, playerGroup.position, '#7dd3fc', '14px');
-          gotAny = true;
-        }
-      }
-      scene.remove(d.mesh);
-      drops.splice(i, 1);
-    }
-  }
-  if (gotAny) { AudioFX.coin(); updateHUD(); }
-}
-
-// --- COMBATE & HABILIDADES ---
-const floatingLayer = document.getElementById('floating-layer');
-function floatText(txt, pos, color = '#fff', size = '15px') {
-  const v = pos.clone(); v.y += 1.9; v.project(camera);
-  if (v.z > 1) return;
-  const el = document.createElement('div');
-  el.className = 'floating-text'; el.textContent = txt;
-  el.style.left = `${(v.x * 0.5 + 0.5) * window.innerWidth}px`;
-  el.style.top = `${(-(v.y * 0.5) + 0.5) * window.innerHeight}px`;
-  el.style.color = color; el.style.fontSize = size;
-  floatingLayer.appendChild(el);
-  setTimeout(() => el.remove(), 1150);
-}
-
-let bannerTimer = null;
-function showBanner(txt, cls = 'text-amber-300') {
-  const b = document.getElementById('center-banner');
-  const l = document.getElementById('center-banner-text');
-  l.textContent = txt;
-  l.className = `font-fantasy text-lg sm:text-3xl font-extrabold tracking-wider text-center drop-shadow-[0_4px_12px_#000] ${cls}`;
-  b.style.opacity = '1';
-  clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(() => { b.style.opacity = '0'; }, 2100);
-}
-
-function dealAreaDamage(radius, mult = 1.0, isSkill = false, magicRatio = 0) {
-  const tot = State.getTotals();
-  const fwd = new THREE.Vector3(Math.sin(playerGroup.rotation.y), 0, Math.cos(playerGroup.rotation.y));
-
-  for (let i = enemies.length - 1; i >= 0; i--) {
-    const e = enemies[i];
-    const diff = new THREE.Vector3().subVectors(e.mesh.position, playerGroup.position); diff.y = 0;
-    const dist = diff.length();
-    if (dist > radius) continue;
-    if (!isSkill && dist > 0.5 && fwd.dot(diff.clone().normalize()) < -0.35) continue;
-
-    const isCrit = Math.random() * 100 < tot.crit;
-    const isPierce = Math.random() * 100 < tot.pierce;
-    let raw = (tot.minAtk + Math.random() * (tot.maxAtk - tot.minAtk)) * mult + tot.magicPower * magicRatio;
-
-    if (e.kind === 'mob') {
-      if (e.cfg.race === 'animal') raw *= (1 + tot.vsAnimal / 100);
-      if (e.cfg.race === 'orc') raw *= (1 + tot.vsOrc / 100);
-      if (e.cfg.race === 'undead') raw *= (1 + tot.vsUndead / 100);
-      if (!isPierce) raw = Math.max(4, raw - e.cfg.def * 0.55);
-    }
-    if (isCrit) raw *= 1.65;
-    const dmg = Math.round(raw);
-    e.hp -= dmg;
-    AudioFX.hit(isCrit);
-    floatText(isCrit ? `CRÍTICO! -${dmg}` : `-${dmg}`, e.mesh.position, isCrit ? '#fbbf24' : (isSkill ? '#67e8f9' : '#fff'), isCrit ? '18px' : '15px');
-
-    if (e.kind === 'mob') {
-      e.agro = true;
-      if (e.packId > 0) enemies.forEach(o => { if (o.packId === e.packId) o.agro = true; });
-      const dir = dist > 0.05 ? diff.normalize() : fwd;
-      e.kb.copy(dir).multiplyScalar(isSkill ? 12 : 8);
-    } else if (e.kind === 'metin') {
-      if (e.lastSpawn - e.hp >= e.maxHp * 0.32 && e.hp > 0) {
-        e.lastSpawn = e.hp;
-        floatText('Reforços da Metin!', e.mesh.position, '#e879f9', '13px');
-        for (let k = 0; k < 2; k++) spawnMob(e.minionKey, e.mesh.position.x + (Math.random() - 0.5) * 4, e.mesh.position.z + (Math.random() - 0.5) * 4, 0);
-      }
-    }
-
-    e.hpBar.scale.x = Math.max(0.001, e.hp / e.maxHp);
-    if (e.hp <= 0) handleKill(e, i);
-  }
-}
-
-function handleKill(e, idx) {
-  if (e.kind === 'metin') {
-    gainXp(Math.round(e.maxHp * 0.4));
-    showBanner(`${e.name.toUpperCase()} DESTRUÍDA!`, 'text-purple-300');
-    spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'yang', val: Math.round(e.maxHp * 0.55) }, 0xfacc15);
-    if (Math.random() < 0.75) {
-      const doc = State.doctrine ? METIN_DATA.DOCTRINES[State.doctrine] : METIN_DATA.DOCTRINES.corpo;
-      const sk = doc.skills[Math.floor(Math.random() * doc.skills.length)];
-      spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'book', skillId: sk.id, skillName: sk.name }, 0xe879f9);
-    }
-    if (Math.random() < 0.35) spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'soulStone' }, 0xfde047);
-    if (Math.random() < 0.30) spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'blessing' }, 0xfbbf24);
-    if (Math.random() < 0.25) spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'enchant' }, 0xc084fc);
-
-    if (State.currentMap === 'vila2' && Math.random() < 0.55) {
-      const wKey = Math.random() < 0.5 ? 'fms' : 'rib';
-      spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'equip', item: makeItem(wKey, 0, true) }, 0x38bdf8);
-    }
-    scene.remove(e.mesh);
-    enemies.splice(idx, 1);
-
-    if (!METIN_DATA.MAPS_DB[State.currentMap].isTower) {
-      const { name, x, z } = { name: e.name, x: e.mesh.position.x, z: e.mesh.position.z };
-      const maxHp = e.maxHp, mk = e.minionKey;
-      respawnTimers.push(setTimeout(() => spawnMetin(name, x, z, maxHp, mk), 16000));
-    }
-  } else {
-    const cfg = e.cfg;
-    gainXp(cfg.exp);
-    const yVal = Math.floor(cfg.yang[0] + Math.random() * (cfg.yang[1] - cfg.yang[0]));
-    spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'yang', val: yVal }, 0xfacc15);
-    if (Math.random() < 0.35) spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'potHp', val: 1 }, 0xef4444);
-    if (Math.random() < 0.22) spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'potMp', val: 1 }, 0x3b82f6);
-    if (cfg.race === 'orc' && Math.random() < 0.28) spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'tooth' }, 0x4ade80);
-
-    // Drops de equipamentos conforme nível do mob
-    if (Math.random() < (cfg.isBoss ? 0.85 : 0.14)) {
-      let pool = ['sword', 'monk_armor', 'trad_helm', 'battle_shield', 'wood_brace', 'wood_neck', 'leather_shoe'];
-      if (cfg.lv >= 15) pool = ['bamboo_sword', 'tiger_armor', 'iron_helm', 'pent_shield', 'silver_brace'];
-      if (cfg.lv >= 24) pool = ['fms', 'rib', 'dragon_armor', 'ebony_neck', 'phoenix_shoe'];
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'equip', item: makeItem(pick, cfg.isBoss ? 2 : 0, true) }, 0x38bdf8);
-    }
-    if (cfg.isBoss) {
-      spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'blessing' }, 0xfbbf24);
-      spawnDrop(e.mesh.position.x, e.mesh.position.z, { type: 'enchant' }, 0xc084fc);
-      showBanner(`${cfg.name.toUpperCase()} DERROTADO!`, 'text-amber-300');
-    }
-
-    const packId = e.packId;
-    const mapSnap = State.currentMap;
-    scene.remove(e.mesh);
-    enemies.splice(idx, 1);
-
-    if (packId > 0 && !enemies.some(o => o.packId === packId)) {
-      const pDef = METIN_DATA.MAPS_DB[mapSnap].packs[packId - 1];
-      if (pDef) {
-        respawnTimers.push(setTimeout(() => {
-          for (let k = 0; k < pDef.count; k++) {
-            const ang = (k / pDef.count) * Math.PI * 2;
-            spawnMob(pDef.mob, pDef.x + Math.cos(ang) * 2.2, pDef.z + Math.sin(ang) * 2.2, packId);
-          }
-        }, 10000));
-      }
-    }
-  }
-
-  // Checa progressão da Torre do Demônio
-  if (METIN_DATA.MAPS_DB[State.currentMap].isTower && enemies.length === 0) {
-    if (State.towerFloor < 3) {
-      showBanner(`ANDAR ${State.towerFloor} CONCLUÍDO! SUBINDO...`, 'text-purple-300');
-      respawnTimers.push(setTimeout(() => startTowerFloor(State.towerFloor + 1), 2500));
-    } else {
-      State.towerClearBonus = true;
-      showBanner('TORRE CONQUISTADA! FERREIRO DA TORRE LIBERADO!', 'text-amber-300');
-    }
-  }
-}
-
-function gainXp(amt) {
-  State.xp += amt;
-  floatText(`+${amt} XP`, playerGroup.position, '#38bdf8', '13px');
-  while (State.xp >= State.xpToNext) {
-    State.xp -= State.xpToNext;
-    State.level += 1;
-    State.statPoints += 3;
-    State.xpToNext = Math.round(State.xpToNext * 1.36);
-    State.getTotals();
-    State.hp = State.maxHp;
-    State.mp = State.maxMp;
-    AudioFX.levelUp();
-    showBanner(`NÍVEL ${State.level} ALCANÇADO! (+3 Pontos)`, 'text-amber-300');
-    saveProgress(false);
-  }
-  updateHUD();
-}
-
-function basicAttack() {
-  AudioFX.init();
-  if (State.atkCd > 0) return;
-  const tot = State.getTotals();
-  State.atkCd = Math.max(0.24, 0.42 - tot.atkSpd * 0.004);
-  State.swingTimer = 0.26;
-  slashMat.color.setHex(State.buffs.aura > 0 ? 0xff4500 : 0xfbbf24);
-  slashMat.opacity = 0.85;
-  AudioFX.slash();
-  dealAreaDamage(State.mounted ? 4.2 : 3.7, 1.0, false, 0);
-}
-
-function useSkill(slotIdx) {
-  AudioFX.init();
-  if (!State.doctrine) {
-    showBanner('Fale com o Mestre de Doutrinas na Vila (Nv.5+)!', 'text-amber-300');
-    return;
-  }
-  const doc = METIN_DATA.DOCTRINES[State.doctrine];
-  const sk = doc.skills[slotIdx];
-  if (!sk) return;
-  const st = State.skills[sk.id] || { lv: 1, tier: 'normal' };
-  if ((State.cooldowns[sk.id] || 0) > 0) return;
-  if (State.mp < sk.mp) { floatText('MP Insuficiente!', playerGroup.position, '#60a5fa', '13px'); return; }
-
-  State.mp -= sk.mp;
-  State.cooldowns[sk.id] = sk.cd;
-  AudioFX.skill();
-
-  const tierMult = st.tier === 'P' ? 1.85 : (st.tier === 'G1' ? 1.5 : (st.tier === 'M1' ? 1.25 : 1.0));
-  const lvScale = (1 + st.lv * 0.06) * tierMult;
-
-  if (sk.type === 'buff') {
-    if (sk.id === 'aura') State.buffs.aura = 18;
-    if (sk.id === 'strong') State.buffs.strong = 18;
-    syncVisuals();
-    showBanner(`${sk.name.toUpperCase()} (${st.tier === 'normal' ? 'Nv.' + st.lv : st.tier})!`, 'text-amber-300');
-  } else {
-    if (sk.type === 'line') {
-      const fwd = new THREE.Vector3(Math.sin(playerGroup.rotation.y), 0, Math.cos(playerGroup.rotation.y));
-      playerGroup.position.addScaledVector(fwd, 4.2);
-    }
-    State.spinTimer = 0.42;
-    slashMat.color.setHex(st.tier === 'P' ? 0xf43f5e : (st.tier === 'G1' ? 0xf59e0b : 0x38bdf8));
-    slashMat.opacity = 0.92;
-    dealAreaDamage(sk.radius * (st.tier === 'P' ? 1.25 : 1.0), sk.mult * lvScale, true, 0.45 * lvScale);
-  }
-  updateHUD();
-}
-
-// --- UI: BARRA DE SKILLS, STATUS (C), BAG (I), DOUTRINAS (K), FERREIRO, BIÓLOGO, MAPAS ---
-function renderSkillBar() {
-  const bar = document.getElementById('skill-bar');
-  bar.innerHTML = '';
-  const skills = State.doctrine ? METIN_DATA.DOCTRINES[State.doctrine].skills : [];
-  for (let i = 0; i < 5; i++) {
-    const sk = skills[i];
-    const btn = document.createElement('button');
-    btn.className = 'm2-btn relative w-11 h-11 sm:w-12 sm:h-12 rounded-full flex flex-col items-center justify-center overflow-hidden cursor-pointer';
-    if (sk) {
-      btn.title = `${sk.name} [${i + 1}]`;
-      btn.innerHTML = `<span class="text-base leading-none">${sk.icon}</span><span class="text-[8px] font-bold text-amber-200 truncate max-w-[40px]">${sk.name.split(' ')[0]}</span><div id="sk-cd-${i}" class="hidden absolute inset-0 bg-black/80 flex items-center justify-center text-[11px] font-bold text-white"></div>`;
-      btn.addEventListener('click', () => useSkill(i));
-    } else {
-      btn.innerHTML = `<span class="text-xs text-stone-500 font-bold">${i + 1}</span>`;
-    }
-    bar.appendChild(btn);
-  }
-}
-
-function renderStatsModal() {
-  const tot = State.getTotals();
-  document.getElementById('stat-doctrine').textContent = State.doctrine ? METIN_DATA.DOCTRINES[State.doctrine].name : 'Aprendiz (Nv.5+)';
-  document.getElementById('stat-points').textContent = State.statPoints;
-
-  const rows = [
-    { key: 'vit', name: 'VIT (Vitalidade)', desc: '+40 HP, +1 Defesa' },
-    { key: 'int', name: 'INT (Inteligência)', desc: '+25 MP, +Poder Mágico' },
-    { key: 'str', name: 'FOR (Força)', desc: '+2.2 Ataque Físico' },
-    { key: 'dex', name: 'DES (Destreza)', desc: '+1.4 Ataque, +Crítico, +Esquiva' }
-  ];
-  const box = document.getElementById('stat-alloc-list');
-  box.innerHTML = '';
-  rows.forEach(r => {
-    const div = document.createElement('div');
-    div.className = 'bg-stone-900 border border-stone-800 rounded-lg p-2 flex items-center justify-between';
-    div.innerHTML = `
-      <div><div class="font-bold text-amber-200">${r.name}: <span class="text-white">${State.stats[r.key]}</span></div><div class="text-[10px] text-stone-400">${r.desc}</div></div>
-      <button data-stat="${r.key}" class="px-3 py-1.5 rounded font-extrabold ${State.statPoints > 0 ? 'bg-amber-600 text-stone-950 cursor-pointer' : 'bg-stone-800 text-stone-600 cursor-not-allowed'}">+</button>
-    `;
-    box.appendChild(div);
-  });
-  box.querySelectorAll('button[data-stat]').forEach(b => {
-    b.addEventListener('click', () => {
-      if (State.statPoints <= 0) return;
-      State.stats[b.dataset.stat] += 1;
-      State.statPoints -= 1;
-      State.getTotals();
-      renderStatsModal();
-      updateHUD();
-    });
-  });
-
-  document.getElementById('stat-derived').innerHTML = `
-    <div>Ataque: <strong class="text-emerald-400">${tot.minAtk} - ${tot.maxAtk}</strong></div>
-    <div>Defesa: <strong class="text-cyan-300">${tot.def}</strong></div>
-    <div>Crítico: <strong class="text-amber-300">${tot.crit.toFixed(1)}%</strong></div>
-    <div>Penetração: <strong class="text-amber-300">${tot.pierce}%</strong></div>
-    <div>Esquiva: <strong class="text-sky-300">${tot.dodge.toFixed(1)}%</strong></div>
-    <div>Bônus Biólogo: <strong class="text-green-400">${State.orcTeethDelivered}/10 Dentes</strong></div>
-  `;
-}
-
-function renderInventoryModal() {
-  const slotLabels = { weapon: 'Arma', armor: 'Armadura', helmet: 'Elmo', shield: 'Escudo', bracelet: 'Bracelete', necklace: 'Colar', shoes: 'Sapatos', mount: 'Montaria' };
-  const eqBox = document.getElementById('equipped-slots-ui');
-  eqBox.innerHTML = '';
-  Object.entries(slotLabels).forEach(([slot, label]) => {
-    const it = State.equipped[slot];
-    const bTxt = it && it.bonuses && it.bonuses.length ? it.bonuses.map(b => `${b.val > 0 ? '+' : ''}${b.val}${b.suf} ${b.label}`).join(' • ') : 'Sem bônus extras';
-    const d = document.createElement('div');
-    d.className = 'bg-stone-900 border border-[#c8a45d]/40 rounded-lg p-2';
-    d.innerHTML = `<div class="flex justify-between"><span class="text-[10px] text-stone-400 uppercase">${label}</span><span class="text-[10px] text-amber-400">${it ? '+' + it.plus : ''}</span></div>
-      <div class="font-bold text-amber-200">${it ? it.name + ' +' + it.plus : 'Vazio'}</div>
-      <div class="text-[10px] text-emerald-400 truncate">${bTxt}</div>`;
-    eqBox.appendChild(d);
-  });
-
-  document.getElementById('inv-bless').textContent = State.blessingScrolls;
-  document.getElementById('inv-enchant').textContent = State.enchantItems;
-  document.getElementById('inv-bag-count').textContent = `${State.inventory.length} / 32`;
-
-  const bag = document.getElementById('inv-bag-list');
-  bag.innerHTML = '';
-  if (State.inventory.length === 0) {
-    bag.innerHTML = `<div class="col-span-full text-center text-stone-500 py-8">Mochila vazia. Derrote monstros e Pedras Metin!</div>`;
-    return;
-  }
-  State.inventory.forEach((it, idx) => {
-    const card = document.createElement('div');
-    card.className = 'bg-stone-900 border border-stone-700 rounded-lg p-2.5 flex flex-col justify-between gap-2';
-    if (it.isBook || it.isSoulStone) {
-      card.innerHTML = `<div class="font-bold text-purple-300">${it.name}</div><div class="text-[10px] text-stone-400">Evolui maestria de habilidade</div>
-        <button data-use="${idx}" class="w-full py-1 rounded bg-purple-700 hover:bg-purple-600 text-white font-bold text-[11px] cursor-pointer">Ler / Usar</button>`;
-    } else {
-      const can = State.level >= it.reqLv;
-      const bTxt = (it.bonuses || []).map(b => `${b.val > 0 ? '+' : ''}${b.val}${b.suf} ${b.label}`).join(', ') || 'Sem bônus';
-      card.innerHTML = `<div><div class="flex justify-between"><span class="font-bold text-sky-200">${it.name} +${it.plus}</span><span class="text-[10px] text-stone-400">Nv.${it.reqLv}</span></div>
-        <div class="text-[10px] text-amber-300 mt-0.5">${bTxt}</div></div>
-        <button data-eq="${idx}" class="w-full py-1 rounded font-bold text-[11px] ${can ? 'bg-amber-700 text-stone-950 cursor-pointer' : 'bg-stone-800 text-stone-500'}">${can ? 'Equipar' : 'Nv.' + it.reqLv}</button>`;
-    }
-    bag.appendChild(card);
-  });
-
-  bag.querySelectorAll('[data-eq]').forEach(b => b.addEventListener('click', () => {
-    const idx = Number(b.dataset.eq);
-    const chosen = State.inventory[idx];
-    if (!chosen || State.level < chosen.reqLv) return;
-    const prev = State.equipped[chosen.slot];
-    State.equipped[chosen.slot] = chosen;
-    if (prev) State.inventory.splice(idx, 1, prev); else State.inventory.splice(idx, 1);
-    syncVisuals();
-    renderInventoryModal();
-    updateHUD();
-    saveProgress(false);
-  }));
-
-  bag.querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => {
-    const idx = Number(b.dataset.use);
-    const item = State.inventory[idx];
-    if (!item || !State.doctrine) { showBanner('Escolha uma doutrina no Nv.5 primeiro!', 'text-amber-300'); return; }
-    if (item.isBook) {
-      const sk = State.skills[item.skillId];
-      if (!sk) { showBanner('Este livro é de outra doutrina!', 'text-rose-300'); return; }
-      if (sk.tier === 'normal') {
-        sk.lv += 1;
-        if (sk.lv >= 17) { sk.tier = 'M1'; sk.lv = 1; showBanner(`MESTRE! ${item.name} virou M1!`, 'text-amber-300'); }
-        else showBanner(`Evoluiu para Nv.${sk.lv}!`, 'text-emerald-300');
-      } else if (sk.tier === 'M1') {
-        sk.lv += 1;
-        if (sk.lv >= 10) { sk.tier = 'G1'; sk.lv = 1; showBanner(`GRÃO-MESTRE! Virou G1!`, 'text-amber-300'); }
-        else showBanner(`Maestria M${sk.lv}!`, 'text-emerald-300');
+      if (isPine) {
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x234721, roughness: 0.85 });
+        [2.8, 4.1, 5.2].forEach((py, idx) => {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(2.1 - idx * 0.45, 2.3, 7), leafMat);
+          cone.position.y = py;
+          cone.castShadow = true;
+          g.add(cone);
+        });
       } else {
-        showBanner('Use Pedra da Alma para evoluir de G1 até P!', 'text-purple-300');
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x386628, roughness: 0.85 });
+        const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2, 1), leafMat);
+        crown1.position.set(0, 3.8, 0);
+        crown1.castShadow = true;
+        g.add(crown1);
+        const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 1), leafMat);
+        crown2.position.set(1.1, 3.3, 0.7);
+        g.add(crown2);
+      }
+      g.position.set(x, 0, z);
+      scene.add(g);
+    }
+
+    // Distribuir árvores fora da praça e fora da água
+    const treeCoords = [
+      [-14, -36], [15, -38], [-28, -32], [29, -34], [-45, -35], [44, -32],
+      [-55, 8], [-48, 28], [-32, 42], [-18, 52], [28, 45], [46, 36],
+      [-65, -25], [-70, 15], [-60, 55], [58, -55], [35, -68], [-25, -75],
+      [12, -82], [-52, -72], [62, 12], [68, -22], [-78, -48], [-82, 35]
+    ];
+    treeCoords.forEach(([tx, tz], i) => {
+      if (!isWaterAt(tx, tz)) createTree(tx, tz, i % 3 === 0);
+    });
+
+    // Veios de Minério de Yongan (Cobre, Prata, Ouro, Diamante)
+    const oreVeins = [
+      { name: 'Veio de Cobre', x: -24, z: -48, color: 0xb86b35 },
+      { name: 'Veio de Prata', x: 34, z: -45, color: 0xcfd8dc },
+      { name: 'Veio de Ouro', x: -58, z: 22, color: 0xfbc02d },
+      { name: 'Veio de Diamante', x: 48, z: 54, color: 0x4dd0e1 }
+    ];
+    oreVeins.forEach(v => {
+      const rock = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(1.45, 0),
+        new THREE.MeshStandardMaterial({ color: 0x4d4b48, roughness: 0.85 })
+      );
+      rock.position.set(v.x, 0.8, v.z);
+      rock.castShadow = true;
+      const crystal = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.65, 0),
+        new THREE.MeshStandardMaterial({ color: v.color, emissive: v.color, emissiveIntensity: 0.35, roughness: 0.3 })
+      );
+      crystal.position.set(v.x, 1.55, v.z);
+      scene.add(rock, crystal);
+    });
+
+    // =========================================================================
+    // 6. NPCS CLÁSSICOS DE YONGAN (Posições Fiéis na Praça, Curral e Cais)
+    // =========================================================================
+    function createHumanoidNPC(shirtColor, pantsColor, hatColor, scale = 1) {
+      const g = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6b894, roughness: 0.75 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.8 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.85 });
+
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.1, 0.42), pantsMat);
+      legs.position.y = 0.55; legs.castShadow = true;
+      g.add(legs);
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.15, 0.48), shirtMat);
+      torso.position.y = 1.68; torso.castShadow = true;
+      g.add(torso);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 12), skinMat);
+      head.position.y = 2.58; head.castShadow = true;
+      g.add(head);
+
+      if (hatColor) {
+        const hat = new THREE.Mesh(
+          new THREE.ConeGeometry(0.58, 0.42, 10),
+          new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.7 })
+        );
+        hat.position.y = 2.92;
+        g.add(hat);
+      }
+
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    const npcs = [
+      { id: 'blacksmith', name: 'Ferreiro', role: 'Aprimoramento (+0 a +9)', x: -10, z: -10, rot: 0.8, shirt: 0x5c3a21, pants: 0x2b241d, hat: 0x3b2818 },
+      { id: 'general', name: 'Vendedora Loja Geral', role: 'Poções & Suprimentos', x: 10, z: -10, rot: -0.8, shirt: 0xb8324f, pants: 0x4a192c, hat: null },
+      { id: 'weapons', name: 'Vendedor de Armas', role: 'Espadas & Lâminas', x: -13, z: 7, rot: 2.1, shirt: 0x3e4c5e, pants: 0x232931, hat: 0x1c2026 },
+      { id: 'armors', name: 'Vendedor de Armaduras', role: 'Armaduras & Elmos', x: 13, z: 7, rot: -2.1, shirt: 0x4b5e3e, pants: 0x25301e, hat: 0x1e2618 },
+      { id: 'captain', name: 'Capitão de Yongan', role: 'Ordens de Shinsoo', x: 0, z: -17, rot: 0, shirt: 0x8f1d14, pants: 0x2e2e33, hat: 0xd4af37 },
+      { id: 'instructor', name: 'Mestre Força Corporal', role: 'Treino de Guerreiro', x: -5, z: -17, rot: 0.2, shirt: 0x992626, pants: 0x1c1c21, hat: 0x111111 },
+      { id: 'stable', name: 'Cavalariço', role: 'Montaria & Cavalo', x: -34, z: -15, rot: 1.57, shirt: 0x6b5335, pants: 0x362a1b, hat: 0x8c6d3f },
+      { id: 'fisherman', name: 'Pescador', role: 'Pesca no Rio Yongan', x: 12, z: 82, rot: 3.14, shirt: 0x3b6e8c, pants: 0x263b47, hat: 0xc2a36b }
+    ];
+
+    npcs.forEach(n => {
+      const mesh = createHumanoidNPC(n.shirt, n.pants, n.hat, 1.05);
+      mesh.position.set(n.x, 0, n.z);
+      mesh.rotation.y = n.rot;
+      scene.add(mesh);
+      n.mesh = mesh;
+
+      // Marcador flutuante discreto sobre o NPC
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.75, 0.92, 20),
+        new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(n.x, 0.04, n.z);
+      scene.add(ring);
+    });
+
+    // Bigorna e Forja Acesa ao lado do Ferreiro (-11.8, -10.5)
+    const anvil = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 0.75, 0.55),
+      new THREE.MeshStandardMaterial({ color: 0x2c3036, metalness: 0.8, roughness: 0.35 })
+    );
+    anvil.position.set(-11.8, 0.38, -10.5);
+    anvil.castShadow = true;
+    scene.add(anvil);
+
+    const forgeFire = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.85, 1.05, 0.9, 10),
+      new THREE.MeshStandardMaterial({ color: 0x573b26, roughness: 0.9 })
+    );
+    forgeFire.position.set(-11.8, 0.45, -8.8);
+    const embers = new THREE.Mesh(
+      new THREE.SphereGeometry(0.65, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0xff5722, emissive: 0xff3d00, emissiveIntensity: 1.4 })
+    );
+    embers.position.set(-11.8, 0.85, -8.8);
+    scene.add(forgeFire, embers);
+
+    // Cavalos no Curral do Cavalariço (-42, -16)
+    function createHorseModel(coatColor = 0x5c3818) {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.75 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 2.1), mat);
+      body.position.y = 1.25; body.castShadow = true;
+      g.add(body);
+
+      const neck = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.05, 0.55), mat);
+      neck.position.set(0, 1.85, 0.95); neck.rotation.x = -0.35;
+      g.add(neck);
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.45, 0.85), mat);
+      head.position.set(0, 2.25, 1.32);
+      g.add(head);
+
+      [[-0.32, 0.75], [0.32, 0.75], [-0.32, -0.75], [0.32, -0.75]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.1, 0.22), mat);
+        leg.position.set(lx, 0.55, lz);
+        g.add(leg);
+      });
+      return g;
+    }
+    const corralHorse1 = createHorseModel(0x5c3818); corralHorse1.position.set(-42, 0, -15); scene.add(corralHorse1);
+    const corralHorse2 = createHorseModel(0xd9d2c5); corralHorse2.position.set(-44, 0, -18); corralHorse2.rotation.y = 1.1; scene.add(corralHorse2);
+
+    // =========================================================================
+    // 7. MODELAGEM DO GUERREIRO (Armadura de Monge + Espada + Aura +7/+9)
+    // =========================================================================
+    const playerGroup = new THREE.Group();
+    scene.add(playerGroup);
+
+    const warriorRig = new THREE.Group();
+    playerGroup.add(warriorRig);
+
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xe8bc96, roughness: 0.7 });
+    const armorMat = new THREE.MeshStandardMaterial({ color: 0x3b424c, metalness: 0.55, roughness: 0.45 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x1a1a22, roughness: 0.8 });
+
+    // Pernas
+    const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.05, 0.3), armorMat);
+    leftLeg.position.set(-0.2, 0.52, 0); leftLeg.castShadow = true;
+    const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.05, 0.3), armorMat);
+    rightLeg.position.set(0.2, 0.52, 0); rightLeg.castShadow = true;
+    warriorRig.add(leftLeg, rightLeg);
+
+    // Tronco (Armadura de Monge / Placas)
+    const chest = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.12, 0.46), armorMat);
+    chest.position.y = 1.62; chest.castShadow = true;
+    warriorRig.add(chest);
+
+    // Faixa vermelha na cintura (Shinsoo)
+    const belt = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 0.2, 0.5),
+      new THREE.MeshStandardMaterial({ color: 0x9e1b1b, roughness: 0.7 })
+    );
+    belt.position.y = 1.14;
+    warriorRig.add(belt);
+
+    // Ombreiras
+    [-0.55, 0.55].forEach(sx => {
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), armorMat);
+      sh.position.set(sx, 2.08, 0);
+      warriorRig.add(sh);
+    });
+
+    // Cabeça e Cabelo espetado clássico do Guerreiro
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 14), skinMat);
+    headMesh.position.y = 2.48; headMesh.castShadow = true;
+    warriorRig.add(headMesh);
+
+    const hairCrown = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.48, 7), hairMat);
+    hairCrown.position.set(0, 2.82, -0.05);
+    hairCrown.rotation.x = -0.25;
+    warriorRig.add(hairCrown);
+
+    // Braço Direito + Espada Empunhada
+    const rightArmPivot = new THREE.Group();
+    rightArmPivot.position.set(0.55, 2.02, 0);
+    warriorRig.add(rightArmPivot);
+
+    const rightArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.85, 0.24), skinMat);
+    rightArmMesh.position.y = -0.35;
+    rightArmPivot.add(rightArmMesh);
+
+    const swordGroup = new THREE.Group();
+    swordGroup.position.set(0, -0.75, 0.15);
+    swordGroup.rotation.x = Math.PI / 2.3;
+    rightArmPivot.add(swordGroup);
+
+    const hilt = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.05, 0.05, 0.42, 8),
+      new THREE.MeshStandardMaterial({ color: 0x4a2c11 })
+    );
+    swordGroup.add(hilt);
+
+    const guard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 0.08, 0.14),
+      new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.8, roughness: 0.25 })
+    );
+    guard.position.y = 0.22;
+    swordGroup.add(guard);
+
+    const bladeMat = new THREE.MeshStandardMaterial({
+      color: 0xdbeafe,
+      metalness: 0.85,
+      roughness: 0.18,
+      emissive: 0x3b82f6,
+      emissiveIntensity: 0.0
+    });
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.85, 0.04), bladeMat);
+    blade.position.y = 1.15;
+    blade.castShadow = true;
+    swordGroup.add(blade);
+
+    // Braço Esquerdo
+    const leftArmPivot = new THREE.Group();
+    leftArmPivot.position.set(-0.55, 2.02, 0);
+    warriorRig.add(leftArmPivot);
+    const leftArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.85, 0.24), skinMat);
+    leftArmMesh.position.y = -0.35;
+    leftArmPivot.add(leftArmMesh);
+
+    // Aura de Habilidade (Aura da Espada)
+    const auraRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.85, 1.25, 24),
+      new THREE.MeshBasicMaterial({ color: 0xff4500, side: THREE.DoubleSide, transparent: true, opacity: 0.0 })
+    );
+    auraRing.rotation.x = -Math.PI / 2;
+    auraRing.position.y = 0.06;
+    playerGroup.add(auraRing);
+
+    // Montaria do Jogador (Cavalo)
+    const playerHorse = createHorseModel(0x4a2c11);
+    playerHorse.visible = false;
+    playerGroup.add(playerHorse);
+
+    // Tentativa silenciosa de carregar GLB externo se você subir no GitHub depois
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.load(ASSETS_MANIFEST.models.warrior, (gltf) => {
+      warriorRig.clear();
+      const model = gltf.scene;
+      model.scale.setScalar(1.35);
+      warriorRig.add(model);
+      addChatLog('Modelo 3D externo warrior.glb carregado do GitHub!');
+    }, undefined, () => {
+      // Mantém o Guerreiro procedural fiel sem erro no console
+    });
+
+    // =========================================================================
+    // 8. ESTADO DO JOGADOR, INVENTÁRIO, SKILLS E PROGRESSÃO
+    // =========================================================================
+    const player = {
+      x: 0, z: 4, rotY: 0,
+      level: 1, xp: 0, nextXp: 100,
+      yang: 500,
+      statPoints: 0, skillPoints: 0,
+      vit: 4, int: 3, str: 6, dex: 3,
+      hp: 370, maxHp: 370,
+      mp: 135, maxMp: 135,
+      potHp: 15, potMp: 10,
+      mounted: false,
+      hasHorse: true,
+      auraTimer: 0,
+      comboStep: 0,
+      attackAnimTimer: 0,
+      attackCooldown: 0,
+      target: null,
+      moveTarget: null,
+      equipped: {
+        weapon: { id: 'wp_sword', name: 'Espada', plus: 0, baseAtk: 15, type: 'weapon' },
+        armor: { id: 'ar_monk', name: 'Armadura de Monge', plus: 0, baseDef: 10, type: 'armor' },
+        helmet: { id: 'hl_trad', name: 'Elmo Tradicional', plus: 0, baseDef: 4, type: 'helmet' }
+      },
+      inventory: [
+        { id: 'wp_long', name: 'Espada Longa', plus: 0, baseAtk: 24, type: 'weapon' },
+        { id: 'wp_fms', name: 'Espada de Lua Cheia', plus: 0, baseAtk: 42, type: 'weapon' },
+        { id: 'ar_plate', name: 'Armadura de Placas', plus: 0, baseDef: 18, type: 'armor' }
+      ],
+      skills: [
+        { id: 'aura', name: 'Aura da Espada', icon: '🔥', lvl: 1, mp: 25, cd: 12, curCd: 0, desc: 'Aumenta o Poder de Ataque em chamas por 20s.' },
+        { id: 'whirl', name: 'Giro da Espada', icon: '🌪️', lvl: 1, mp: 20, cd: 6, curCd: 0, desc: 'Golpe giratório que atinge todos os inimigos ao redor.' },
+        { id: 'dash', name: 'Investida', icon: '⚡', lvl: 1, mp: 18, cd: 8, curCd: 0, desc: 'Avança rapidamente e atordoa o alvo com impacto.' },
+        { id: 'triple', name: 'Corte Triplo', icon: '⚔️', lvl: 1, mp: 22, cd: 7, curCd: 0, desc: 'Desfere 3 cortes velozes consecutivos no inimigo.' }
+      ]
+    };
+
+    function recalcStats() {
+      player.maxHp = 250 + player.vit * 30 + (player.level - 1) * 35;
+      player.maxMp = 90 + player.int * 15 + (player.level - 1) * 15;
+      if (player.hp > player.maxHp) player.hp = player.maxHp;
+      if (player.mp > player.maxMp) player.mp = player.maxMp;
+
+      const wp = player.equipped.weapon;
+      const wpAtk = wp.baseAtk + wp.plus * 7;
+      const auraBonus = player.auraTimer > 0 ? (15 + player.skills[0].lvl * 8) : 0;
+      player.minAtk = Math.floor(player.str * 2.5 + wpAtk * 0.85 + auraBonus);
+      player.maxAtk = Math.floor(player.str * 3.1 + wpAtk * 1.15 + auraBonus);
+
+      const ar = player.equipped.armor;
+      const hl = player.equipped.helmet;
+      player.def = player.vit + (ar.baseDef + ar.plus * 4) + (hl.baseDef + hl.plus * 2);
+
+      // Brilho visual da arma e armadura conforme aprimoramento (+7/+8/+9)
+      if (wp.plus >= 7) {
+        bladeMat.emissive.setHex(wp.plus >= 9 ? 0xff4500 : 0x38bdf8);
+        bladeMat.emissiveIntensity = wp.plus >= 9 ? 0.95 : 0.55;
+      } else {
+        bladeMat.emissiveIntensity = 0;
+      }
+
+      updateHUD();
+    }
+
+    // =========================================================================
+    // 9. MONSTROS DE YONGAN & PEDRAS METIN (Dor, Combate, Batalha)
+    // =========================================================================
+    const enemies = [];
+    const metinStones = [];
+    const lootDrops = [];
+
+    const MOB_ARCHETYPES = {
+      dog: { name: 'Cão Selvagem', lvl: 1, hp: 130, atk: 12, xp: 24, yang: 35, color: 0x7a5c43, scale: 0.85 },
+      wolf: { name: 'Lobo Cinzento Alfa', lvl: 4, hp: 240, atk: 22, xp: 45, yang: 65, color: 0x5c636a, scale: 1.0 },
+      boar: { name: 'Javali Selvagem', lvl: 7, hp: 380, atk: 34, xp: 75, yang: 110, color: 0x3d2c24, scale: 1.15 },
+      bear: { name: 'Urso Pardo', lvl: 11, hp: 620, atk: 48, xp: 125, yang: 185, color: 0x4f311c, scale: 1.38 },
+      tiger: { name: 'Tigre de Shinsoo', lvl: 15, hp: 920, atk: 68, xp: 195, yang: 290, color: 0xd97724, scale: 1.32 }
+    };
+
+    function createAnimalMesh(typeKey) {
+      const cfg = MOB_ARCHETYPES[typeKey];
+      const g = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.8 });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 1.35), mat);
+      body.position.y = 0.68; body.castShadow = true;
+      g.add(body);
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.52, 0.62), mat);
+      head.position.set(0, 0.88, 0.82); head.castShadow = true;
+      g.add(head);
+
+      if (typeKey === 'boar') {
+        const tuskMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f4 });
+        [-0.22, 0.22].forEach(tx => {
+          const tusk = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.32, 6), tuskMat);
+          tusk.position.set(tx, 0.78, 1.15); tusk.rotation.x = Math.PI / 3;
+          g.add(tusk);
+        });
+      }
+
+      [[-0.24, 0.42], [0.24, 0.42], [-0.24, -0.42], [0.24, -0.42]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.52, 0.18), mat);
+        leg.position.set(lx, 0.26, lz);
+        g.add(leg);
+      });
+
+      g.scale.setScalar(cfg.scale);
+      return g;
+    }
+
+    function spawnEnemy(typeKey, x, z) {
+      if (isWaterAt(x, z)) return;
+      const cfg = MOB_ARCHETYPES[typeKey];
+      const mesh = createAnimalMesh(typeKey);
+      mesh.position.set(x, 0, z);
+      mesh.rotation.y = Math.random() * Math.PI * 2;
+      scene.add(mesh);
+
+      enemies.push({
+        isMetin: false,
+        typeKey,
+        name: cfg.name,
+        lvl: cfg.lvl,
+        hp: cfg.hp,
+        maxHp: cfg.hp,
+        atk: cfg.atk,
+        xp: cfg.xp,
+        yang: cfg.yang,
+        x, z,
+        homeX: x, homeZ: z,
+        atkTimer: 0,
+        stunTimer: 0,
+        mesh
+      });
+    }
+
+    // Matilhas de Yongan distribuídas nos campos ao redor da vila
+    const packSpawns = [
+      { type: 'dog', x: -16, z: -42 }, { type: 'dog', x: 14, z: -44 }, { type: 'dog', x: -34, z: 12 },
+      { type: 'wolf', x: 26, z: -56 }, { type: 'wolf', x: -38, z: -52 }, { type: 'wolf', x: -52, z: 6 },
+      { type: 'boar', x: -12, z: -68 }, { type: 'boar', x: 42, z: -38 }, { type: 'boar', x: -64, z: -28 },
+      { type: 'bear', x: 18, z: -84 }, { type: 'bear', x: -58, z: -68 },
+      { type: 'tiger', x: -24, z: -96 }, { type: 'tiger', x: 48, z: -78 }
+    ];
+    packSpawns.forEach(p => {
+      for (let i = 0; i < 3; i++) {
+        spawnEnemy(p.type, p.x + (Math.random() - 0.5) * 6, p.z + (Math.random() - 0.5) * 6);
+      }
+    });
+
+    // Pedras Metin de Yongan (Metin da Dor Nv.5, Combate Nv.10, Batalha Nv.15)
+    function spawnMetinStone(name, lvl, hp, x, z, summonType) {
+      const g = new THREE.Group();
+      const rockMat = new THREE.MeshStandardMaterial({
+        color: 0x1c1917,
+        roughness: 0.75,
+        emissive: 0x7f1d1d,
+        emissiveIntensity: 0.55
+      });
+      const mainRock = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1, 1), rockMat);
+      mainRock.position.y = 1.65;
+      mainRock.scale.set(0.95, 1.35, 0.9);
+      mainRock.castShadow = true;
+      g.add(mainRock);
+
+      const coreGlow = new THREE.Mesh(
+        new THREE.OctahedronGeometry(1.45, 0),
+        new THREE.MeshBasicMaterial({ color: 0xff3d00, wireframe: true })
+      );
+      coreGlow.position.y = 1.7;
+      g.add(coreGlow);
+
+      const groundRing = new THREE.Mesh(
+        new THREE.RingGeometry(2.2, 2.8, 28),
+        new THREE.MeshBasicMaterial({ color: 0xdc2626, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+      );
+      groundRing.rotation.x = -Math.PI / 2;
+      groundRing.position.y = 0.05;
+      g.add(groundRing);
+
+      g.position.set(x, 0, z);
+      scene.add(g);
+
+      metinStones.push({
+        isMetin: true,
+        name, lvl, hp, maxHp: hp,
+        x, z,
+        summonType,
+        wavesSpawned: 0,
+        mesh: g,
+        coreGlow
+      });
+    }
+
+    spawnMetinStone('Metin da Dor', 5, 950, 4, -52, 'dog');
+    spawnMetinStone('Metin do Combate', 10, 1800, -48, -42, 'wolf');
+    spawnMetinStone('Metin da Batalha', 15, 2900, 38, -68, 'boar');
+
+    // =========================================================================
+    // 10. SISTEMA DE LOOT NO CHÃO & TEXTOS FLUTUANTES
+    // =========================================================================
+    function spawnFloatingText(worldPos, text, color = '#fde047') {
+      const vec = worldPos.clone().project(camera);
+      if (vec.z > 1) return;
+      const sx = (vec.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-vec.y * 0.5 + 0.5) * window.innerHeight;
+      const el = document.createElement('div');
+      el.className = 'damage-float text-sm sm:text-base';
+      el.style.left = `${sx}px`;
+      el.style.top = `${sy}px`;
+      el.style.color = color;
+      el.textContent = text;
+      document.getElementById('floating-layer').appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    function dropLoot(x, z, yangAmount, isMetin = false) {
+      // Yang no chão
+      const coinMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.32, 0.08, 12),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.4, metalness: 0.8 })
+      );
+      coinMesh.position.set(x + (Math.random() - 0.5) * 1.5, 0.15, z + (Math.random() - 0.5) * 1.5);
+      scene.add(coinMesh);
+      lootDrops.push({ kind: 'yang', amount: yangAmount, name: `${yangAmount} Yang`, x: coinMesh.position.x, z: coinMesh.position.z, mesh: coinMesh });
+
+      // Chance de dropar item/livro/poção
+      if (isMetin || Math.random() < 0.42) {
+        const boxMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 0.4, 0.55),
+          new THREE.MeshStandardMaterial({ color: isMetin ? 0xa855f7 : 0xd97706, emissive: isMetin ? 0x6b21a8 : 0x92400e, emissiveIntensity: 0.45 })
+        );
+        boxMesh.position.set(x + (Math.random() - 0.5) * 1.8, 0.25, z + (Math.random() - 0.5) * 1.8);
+        scene.add(boxMesh);
+
+        const pool = isMetin
+          ? [
+              { kind: 'book', name: 'Livro: Aura da Espada' },
+              { kind: 'item', item: { id: 'wp_fms_' + Date.now(), name: 'Espada de Lua Cheia', plus: 0, baseAtk: 42, type: 'weapon' } },
+              { kind: 'pot', name: 'Poção Vermelha (G) x5', count: 5 }
+            ]
+          : [
+              { kind: 'pot', name: 'Poção Vermelha (M) x3', count: 3 },
+              { kind: 'item', item: { id: 'wp_long_' + Date.now(), name: 'Espada Longa', plus: 0, baseAtk: 24, type: 'weapon' } }
+            ];
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        lootDrops.push({
+          ...chosen,
+          name: chosen.name || chosen.item.name,
+          x: boxMesh.position.x,
+          z: boxMesh.position.z,
+          mesh: boxMesh
+        });
+      }
+    }
+
+    window.pickupNearestLoot = function() {
+      let picked = false;
+      for (let i = lootDrops.length - 1; i >= 0; i--) {
+        const d = lootDrops[i];
+        const dist = Math.hypot(player.x - d.x, player.z - d.z);
+        if (dist <= 5.5) {
+          if (d.kind === 'yang') {
+            player.yang += d.amount;
+            addChatLog(`Você recebeu ${d.amount} Yang.`);
+          } else if (d.kind === 'pot') {
+            player.potHp += d.count;
+            addChatLog(`Você obteve ${d.name}.`);
+          } else if (d.kind === 'book') {
+            player.skills[0].lvl++;
+            addChatLog(`Livro lido com sucesso! Aura da Espada Nv.${player.skills[0].lvl}!`);
+            recalcStats();
+          } else if (d.kind === 'item') {
+            player.inventory.push(d.item);
+            addChatLog(`Você obteve ${d.item.name} +${d.item.plus}.`);
+          }
+          playSfx('coin');
+          scene.remove(d.mesh);
+          lootDrops.splice(i, 1);
+          picked = true;
+        }
+      }
+      if (picked) updateHUD();
+    };
+
+    // =========================================================================
+    // 11. COMBATE, HABILIDADES E GANHO DE EXPERIÊNCIA
+    // =========================================================================
+    function gainXp(amount) {
+      player.xp += amount;
+      while (player.xp >= player.nextXp) {
+        player.xp -= player.nextXp;
+        player.level++;
+        player.nextXp = Math.floor(player.nextXp * 1.45);
+        player.statPoints += 3;
+        player.skillPoints += 1;
+        recalcStats();
+        player.hp = player.maxHp;
+        player.mp = player.maxMp;
+        playSfx('levelup');
+        spawnFloatingText(new THREE.Vector3(player.x, 3.2, player.z), 'LEVEL UP!', '#facc15');
+        addChatLog(`Parabéns! Você alcançou o Nível ${player.level}!`);
+      }
+      updateHUD();
+    }
+
+    function damageEntity(ent, dmg, isCrit = false) {
+      ent.hp -= dmg;
+      playSfx('hit');
+      spawnFloatingText(
+        new THREE.Vector3(ent.x, ent.isMetin ? 3.5 : 2.1, ent.z),
+        isCrit ? `CRÍTICO -${dmg}!` : `-${dmg}`,
+        isCrit ? '#fb923c' : '#fde047'
+      );
+
+      if (ent.isMetin) {
+        const hpPct = Math.max(0, ent.hp / ent.maxHp);
+        const expectedWaves = Math.floor((1 - hpPct) * 4);
+        if (expectedWaves > ent.wavesSpawned && ent.hp > 0) {
+          ent.wavesSpawned = expectedWaves;
+          addChatLog(`${ent.name} invocou guardiões!`);
+          for (let i = 0; i < 3; i++) {
+            spawnEnemy(ent.summonType, ent.x + (Math.random() - 0.5) * 6, ent.z + (Math.random() - 0.5) * 6);
+          }
+        }
+      }
+
+      if (ent.hp <= 0) {
+        scene.remove(ent.mesh);
+        if (ent.isMetin) {
+          const idx = metinStones.indexOf(ent);
+          if (idx > -1) metinStones.splice(idx, 1);
+          gainXp(ent.lvl * 55);
+          dropLoot(ent.x, ent.z, ent.lvl * 90, true);
+          addChatLog(`Você destruiu a ${ent.name}!`);
+        } else {
+          const idx = enemies.indexOf(ent);
+          if (idx > -1) enemies.splice(idx, 1);
+          gainXp(ent.xp);
+          dropLoot(ent.x, ent.z, ent.yang, false);
+          // Respawn automático após 14s para manter Yongan vivo
+          setTimeout(() => spawnEnemy(ent.typeKey, ent.homeX, ent.homeZ), 14000);
+        }
+        if (player.target === ent) {
+          player.target = null;
+          document.getElementById('target-hud').classList.add('hidden');
+        }
+      }
+      updateTargetHUD();
+    }
+
+    function findNearestEnemy(maxDist = 6.5) {
+      let best = null;
+      let bestD = maxDist;
+      [...enemies, ...metinStones].forEach(e => {
+        const d = Math.hypot(e.x - player.x, e.z - player.z);
+        if (d < bestD) { bestD = d; best = e; }
+      });
+      return best;
+    }
+
+    let attackHoldInterval = null;
+    window.startAttackHold = function() {
+      if (attackHoldInterval) return;
+      attackHoldInterval = setInterval(() => triggerBasicAttack(), 350);
+    };
+    window.stopAttackHold = function() {
+      clearInterval(attackHoldInterval);
+      attackHoldInterval = null;
+    };
+
+    window.triggerBasicAttack = function() {
+      initAudio();
+      if (player.attackCooldown > 0) return;
+      player.attackCooldown = 0.42;
+      player.attackAnimTimer = 0.32;
+      player.comboStep = (player.comboStep + 1) % 4;
+      playSfx('slash');
+
+      if (!player.target || player.target.hp <= 0 || Math.hypot(player.target.x - player.x, player.target.z - player.z) > 7.5) {
+        player.target = findNearestEnemy(7.5);
+      }
+
+      if (player.target) {
+        const dx = player.target.x - player.x;
+        const dz = player.target.z - player.z;
+        const dist = Math.hypot(dx, dz);
+        player.rotY = Math.atan2(dx, dz);
+
+        if (dist <= 4.3) {
+          const isFinalCombo = player.comboStep === 3;
+          const base = player.minAtk + Math.floor(Math.random() * (player.maxAtk - player.minAtk + 1));
+          const dmg = Math.floor(base * (isFinalCombo ? 1.35 : 1.0));
+          damageEntity(player.target, dmg, isFinalCombo);
+        } else {
+          player.moveTarget = { x: player.target.x, z: player.target.z };
+        }
+      }
+      updateTargetHUD();
+    };
+
+    window.castSkill = function(idx) {
+      initAudio();
+      const sk = player.skills[idx];
+      if (!sk || sk.curCd > 0) return;
+      if (player.mp < sk.mp) {
+        addChatLog('MP insuficiente para usar ' + sk.name + '!');
         return;
       }
-      State.inventory.splice(idx, 1);
-    } else if (item.isSoulStone) {
-      const gSkill = Object.values(State.skills).find(s => s.tier === 'G1');
-      if (!gSkill) { showBanner('Precisa de uma skill em G1 para usar Pedra da Alma!', 'text-purple-300'); return; }
-      gSkill.lv += 1;
-      if (gSkill.lv >= 10) { gSkill.tier = 'P'; showBanner('MESTRE PERFEITO (P) ALCANÇADO!', 'text-rose-400'); }
-      else showBanner(`Treino Espiritual G${gSkill.lv}!`, 'text-purple-300');
-      State.inventory.splice(idx, 1);
-    }
-    renderInventoryModal();
-    saveProgress(false);
-  }));
-}
+      player.mp -= sk.mp;
+      sk.curCd = sk.cd;
+      playSfx('skill');
 
-function renderSkillsModal() {
-  const body = document.getElementById('skills-modal-body');
-  if (!State.doctrine) {
-    if (State.level < 5) {
-      body.innerHTML = `<div class="text-center py-6 text-stone-300">Alcance o <strong>Nível 5</strong> e fale com o Mestre de Doutrinas na Vila 1 para escolher entre <strong>Guerreiro Corpo</strong> ou <strong>Guerreiro Mental</strong>!</div>`;
-      return;
-    }
-    body.innerHTML = `
-      <div class="text-amber-200 font-bold mb-2">Escolha sua Doutrina Permanente:</div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button id="pick-corpo" class="bg-stone-900 hover:border-amber-400 border border-[#c8a45d]/60 rounded-xl p-3 text-left cursor-pointer">
-          <div class="font-fantasy font-bold text-amber-300 text-sm">⚔️ Guerreiro Corpo</div>
-          <p class="text-[11px] text-stone-400 mt-1">Foco em velocidade de ataque e dano explosivo com Aura da Espada e Corte Giratório.</p>
-        </button>
-        <button id="pick-mental" class="bg-stone-900 hover:border-cyan-400 border border-[#c8a45d]/60 rounded-xl p-3 text-left cursor-pointer">
-          <div class="font-fantasy font-bold text-cyan-300 text-sm">🛡️ Guerreiro Mental</div>
-          <p class="text-[11px] text-stone-400 mt-1">Defesa altíssima com Corpo Forte e golpes espirituais massivos em área.</p>
-        </button>
-      </div>`;
-    const choose = (docKey) => {
-      State.doctrine = docKey;
-      METIN_DATA.DOCTRINES[docKey].skills.forEach(s => { State.skills[s.id] = { lv: 1, tier: 'normal' }; });
-      renderSkillBar();
-      renderSkillsModal();
-      showBanner(`DOUTRINA ESCOLHIDA: ${METIN_DATA.DOCTRINES[docKey].name.toUpperCase()}!`, 'text-amber-300');
-      saveProgress(false);
-    };
-    document.getElementById('pick-corpo').addEventListener('click', () => choose('corpo'));
-    document.getElementById('pick-mental').addEventListener('click', () => choose('mental'));
-    return;
-  }
-
-  const doc = METIN_DATA.DOCTRINES[State.doctrine];
-  body.innerHTML = `<div class="font-fantasy font-bold text-amber-300 mb-2">${doc.name} — Leia Livros de Habilidade dropados de Metins para evoluir até M1 → G1 → P!</div>` +
-    doc.skills.map(sk => {
-      const st = State.skills[sk.id] || { lv: 1, tier: 'normal' };
-      const rank = st.tier === 'normal' ? `Nível ${st.lv}/17` : (st.tier === 'P' ? 'PERFEITO (P)' : `${st.tier.replace('1', '')}${st.lv}`);
-      return `<div class="bg-stone-900 border border-stone-800 rounded-lg p-2.5 flex items-center justify-between">
-        <div><div class="font-bold text-amber-200">${sk.icon} ${sk.name} <span class="text-cyan-300 ml-1">[${rank}]</span></div><div class="text-[11px] text-stone-400">${sk.desc}</div></div>
-      </div>`;
-    }).join('');
-}
-
-function renderMapModal() {
-  const box = document.getElementById('map-list-ui');
-  box.innerHTML = '';
-  Object.values(METIN_DATA.MAPS_DB).forEach(m => {
-    const ok = State.level >= m.minLv;
-    const isCur = State.currentMap === m.id;
-    const row = document.createElement('div');
-    row.className = 'bg-stone-900 border border-stone-800 rounded-xl p-3 flex items-center justify-between gap-2';
-    row.innerHTML = `<div><div class="font-bold text-amber-200">${m.name}</div><div class="text-[11px] text-stone-400">Recomendado: Nv.${m.minLv}+</div></div>
-      <button data-go="${m.id}" class="px-3 py-1.5 rounded-lg font-bold ${isCur ? 'bg-stone-700 text-stone-300' : (ok ? 'bg-amber-600 text-stone-950 cursor-pointer' : 'bg-stone-800 text-stone-500')}">${isCur ? 'Atual' : (ok ? 'Teleportar' : 'Nv.' + m.minLv)}</button>`;
-    box.appendChild(row);
-  });
-  box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
-    const id = b.dataset.go;
-    const m = METIN_DATA.MAPS_DB[id];
-    if (State.currentMap === id || State.level < m.minLv) return;
-    closeAllModals();
-    loadMap(id);
-    showBanner(`TELEPORTADO PARA ${m.name.toUpperCase()}!`, 'text-cyan-300');
-  }));
-}
-
-function openBlacksmith() {
-  const isTower = State.towerClearBonus;
-  document.getElementById('bs-title').textContent = isTower ? '👑 Ferreiro da Torre (Sem Custo de Yang!)' : '⚒️ Ferreiro da Vila';
-  const sel = document.getElementById('bs-slot-select');
-  sel.innerHTML = '';
-  Object.entries(State.equipped).forEach(([slot, it]) => {
-    if (!it || slot === 'mount') return;
-    const opt = document.createElement('option');
-    opt.value = slot;
-    opt.textContent = `${it.name} +${it.plus}`;
-    sel.appendChild(opt);
-  });
-  const refresh = () => {
-    const it = State.equipped[sel.value];
-    const p = it.plus || 0;
-    document.getElementById('bs-bless-count').textContent = State.blessingScrolls;
-    const prev = document.getElementById('bs-preview');
-    if (p >= 9) { prev.innerHTML = `<div class="text-center font-bold text-amber-300">${it.name} +9 (NÍVEL MÁXIMO!)</div>`; return; }
-    const inf = METIN_DATA.UPGRADE_TABLE[p];
-    const cost = isTower ? 0 : inf.cost;
-    prev.innerHTML = `<div class="flex justify-between font-bold text-amber-200 mb-1"><span>${it.name} +${p}</span><span>➔</span><span class="text-emerald-400">${it.name} +${p + 1}</span></div>
-      <div class="flex justify-between text-stone-400"><span>Chance: <strong class="text-emerald-400">${inf.chance}%</strong></span><span>Custo: <strong class="text-amber-300">${cost} Yang</strong></span></div>`;
-  };
-  sel.onchange = refresh;
-  refresh();
-  document.getElementById('bs-feedback').classList.add('hidden');
-  document.getElementById('modal-blacksmith').classList.remove('hidden');
-}
-
-document.getElementById('btn-do-refine').addEventListener('click', () => {
-  const slot = document.getElementById('bs-slot-select').value;
-  const it = State.equipped[slot];
-  const p = it.plus || 0;
-  if (p >= 9) return;
-  const inf = METIN_DATA.UPGRADE_TABLE[p];
-  const cost = State.towerClearBonus ? 0 : inf.cost;
-  const fb = document.getElementById('bs-feedback');
-  if (State.yang < cost) {
-    fb.textContent = 'Yang insuficiente!'; fb.className = 'mb-3 rounded-lg p-2 text-center text-xs font-bold bg-red-950 text-red-300'; fb.classList.remove('hidden'); return;
-  }
-  const useBless = document.getElementById('bs-use-blessing').checked && State.blessingScrolls > 0;
-  if (useBless) State.blessingScrolls -= 1;
-  State.yang -= cost;
-
-  if (Math.random() * 100 <= inf.chance) {
-    it.plus = p + 1;
-    AudioFX.refine(true);
-    fb.textContent = `✨ SUCESSO! ${it.name} agora é +${it.plus}!`;
-    fb.className = 'mb-3 rounded-lg p-2 text-center text-xs font-bold bg-emerald-950 text-emerald-300';
-  } else {
-    AudioFX.refine(false);
-    if (p >= 5 && !useBless) { it.plus = p - 1; fb.textContent = `💥 FALHOU! Caiu para +${it.plus}.`; }
-    else fb.textContent = `💥 FALHOU! ${useBless ? 'Pergaminho da Bênção protegeu o nível!' : 'Permaneceu em +' + p}`;
-    fb.className = 'mb-3 rounded-lg p-2 text-center text-xs font-bold bg-rose-950 text-rose-300';
-  }
-  fb.classList.remove('hidden');
-  syncVisuals();
-  updateHUD();
-  saveProgress(false);
-  openBlacksmith();
-});
-
-function openMerchant() {
-  const box = document.getElementById('merchant-items');
-  const offers = [
-    { label: '🧪 10x Poção Vermelha (P)', cost: 100, act: () => { State.potHp += 10; } },
-    { label: '💧 10x Poção Azul (P)', cost: 100, act: () => { State.potMp += 10; } },
-    { label: '🔮 Feitiço de Item (Roda Bônus da Arma)', cost: 650, act: () => { State.equipped.weapon.bonuses = rollBonuses(METIN_DATA.ITEMS_DB[State.equipped.weapon.key]); } },
-    { label: '📜 Pergaminho da Bênção', cost: 900, act: () => { State.blessingScrolls += 1; } }
-  ];
-  box.innerHTML = '';
-  offers.forEach(o => {
-    const row = document.createElement('div');
-    row.className = 'bg-stone-900 border border-stone-800 rounded-lg p-2.5 flex items-center justify-between';
-    row.innerHTML = `<span class="font-bold text-amber-100">${o.label}</span><button class="px-3 py-1 rounded bg-amber-600 text-stone-950 font-bold cursor-pointer">${o.cost} Yang</button>`;
-    row.querySelector('button').addEventListener('click', () => {
-      const fb = document.getElementById('merchant-fb');
-      if (State.yang < o.cost) { fb.textContent = 'Yang insuficiente!'; fb.className = 'mt-3 rounded-lg p-2 text-center text-xs font-bold bg-red-950 text-red-300'; fb.classList.remove('hidden'); return; }
-      State.yang -= o.cost; o.act(); AudioFX.coin();
-      fb.textContent = `Comprou: ${o.label}!`; fb.className = 'mt-3 rounded-lg p-2 text-center text-xs font-bold bg-emerald-950 text-emerald-300'; fb.classList.remove('hidden');
-      updateHUD(); saveProgress(false);
-    });
-    box.appendChild(row);
-  });
-  document.getElementById('modal-merchant').classList.remove('hidden');
-}
-
-function openBiologist() {
-  const b = document.getElementById('biologist-body');
-  b.innerHTML = `
-    <p class="text-stone-300">Pesquisa dos <strong>Dentes de Orc</strong> (dropados no Vale Seungryong): entregue 10 dentes para ganhar <strong>+35 Ataque e +18 Defesa permanentes</strong>!</p>
-    <div class="bg-stone-900 border border-stone-800 rounded-lg p-2.5 flex justify-between">
-      <span>Entregues: <strong class="text-emerald-400">${State.orcTeethDelivered} / 10</strong></span>
-      <span>Na mochila: <strong class="text-amber-300">${State.orcTeethBag}</strong></span>
-    </div>
-    <button id="btn-give-tooth" class="w-full py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer">🌿 Entregar Dente de Orc</button>
-  `;
-  document.getElementById('btn-give-tooth').addEventListener('click', () => {
-    if (State.orcTeethDelivered >= 10) { showBanner('PESQUISA JÁ CONCLUÍDA!', 'text-emerald-300'); return; }
-    if (State.orcTeethBag <= 0) { showBanner('Você não tem Dentes de Orc! Caçe no Vale.', 'text-rose-300'); return; }
-    State.orcTeethBag -= 1;
-    State.orcTeethDelivered += 1;
-    AudioFX.levelUp();
-    showBanner(`DENTE ACEITO (${State.orcTeethDelivered}/10)!`, 'text-emerald-300');
-    openBiologist(); updateHUD(); saveProgress(false);
-  });
-  document.getElementById('modal-biologist').classList.remove('hidden');
-}
-
-// --- CONTROLES & MODAIS ---
-function closeAllModals() { document.querySelectorAll('.modal-box').forEach(m => m.classList.add('hidden')); }
-document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', closeAllModals));
-document.querySelectorAll('[data-modal]').forEach(b => b.addEventListener('click', () => {
-  const id = b.dataset.modal;
-  closeAllModals();
-  if (id === 'modal-stats') renderStatsModal();
-  if (id === 'modal-inv') renderInventoryModal();
-  if (id === 'modal-skills') renderSkillsModal();
-  if (id === 'modal-map') renderMapModal();
-  document.getElementById(id).classList.remove('hidden');
-}));
-document.getElementById('hud-stat-pts').addEventListener('click', () => { closeAllModals(); renderStatsModal(); document.getElementById('modal-stats').classList.remove('hidden'); });
-
-const input = { mx: 0, my: 0, keys: {}, yaw: 0, pitch: 0.48 };
-const joyZone = document.getElementById('joystick-zone'), joyKnob = document.getElementById('joystick-knob');
-let joyId = null, camId = null, lx = 0, ly = 0, mDown = false;
-
-joyZone.addEventListener('touchstart', e => { e.preventDefault(); AudioFX.init(); const t = e.changedTouches[0]; joyId = t.identifier; moveJoy(t.clientX, t.clientY); }, { passive: false });
-function moveJoy(cx, cy) {
-  const r = joyZone.getBoundingClientRect(), max = r.width * 0.36;
-  let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
-  const d = Math.hypot(dx, dy); if (d > max) { dx = dx / d * max; dy = dy / d * max; }
-  joyKnob.style.transform = `translate(${dx}px, ${dy}px)`; input.mx = dx / max; input.my = dy / max;
-}
-window.addEventListener('touchmove', e => {
-  for (const t of e.changedTouches) {
-    if (t.identifier === joyId) moveJoy(t.clientX, t.clientY);
-    else if (t.identifier === camId) { input.yaw -= (t.clientX - lx) * 0.0075; input.pitch = Math.max(0.2, Math.min(1.15, input.pitch + (t.clientY - ly) * 0.005)); lx = t.clientX; ly = t.clientY; }
-  }
-}, { passive: false });
-window.addEventListener('touchend', e => {
-  for (const t of e.changedTouches) {
-    if (t.identifier === joyId) { joyId = null; joyKnob.style.transform = 'translate(0,0)'; input.mx = input.my = 0; }
-    if (t.identifier === camId) camId = null;
-  }
-});
-canvas.addEventListener('touchstart', e => { AudioFX.init(); if (camId === null && e.changedTouches.length) { const t = e.changedTouches[0]; camId = t.identifier; lx = t.clientX; ly = t.clientY; } }, { passive: true });
-canvas.addEventListener('mousedown', e => { AudioFX.init(); mDown = true; lx = e.clientX; ly = e.clientY; });
-window.addEventListener('mousemove', e => { if (!mDown) return; input.yaw -= (e.clientX - lx) * 0.0065; input.pitch = Math.max(0.2, Math.min(1.15, input.pitch + (e.clientY - ly) * 0.005)); lx = e.clientX; ly = e.clientY; });
-window.addEventListener('mouseup', () => mDown = false);
-
-let nearNpc = null;
-function interactNpc() {
-  if (!nearNpc) return;
-  closeAllModals();
-  if (nearNpc.id === 'blacksmith') openBlacksmith();
-  else if (nearNpc.id === 'merchant') openMerchant();
-  else if (nearNpc.id === 'teleporter') { renderMapModal(); document.getElementById('modal-map').classList.remove('hidden'); }
-  else if (nearNpc.id === 'trainer') { renderSkillsModal(); document.getElementById('modal-skills').classList.remove('hidden'); }
-  else if (nearNpc.id === 'biologist') openBiologist();
-}
-
-function toggleMount() {
-  State.mounted = !State.mounted;
-  syncVisuals();
-  showBanner(State.mounted ? 'MONTADO NO CAVALO DE GUERRA!' : 'DESMONTOU', 'text-amber-200');
-}
-
-window.addEventListener('keydown', e => {
-  const c = e.code; input.keys[c] = true;
-  if (c === 'Escape') closeAllModals();
-  else if (c === 'Space') { e.preventDefault(); basicAttack(); }
-  else if (c >= 'Digit1' && c <= 'Digit5') useSkill(Number(c.slice(-1)) - 1);
-  else if (c === 'KeyZ') collectDrops();
-  else if (c === 'KeyE') interactNpc();
-  else if (c === 'KeyH') toggleMount();
-  else if (c === 'KeyC') { closeAllModals(); renderStatsModal(); document.getElementById('modal-stats').classList.remove('hidden'); }
-  else if (c === 'KeyI') { closeAllModals(); renderInventoryModal(); document.getElementById('modal-inv').classList.remove('hidden'); }
-  else if (c === 'KeyK') { closeAllModals(); renderSkillsModal(); document.getElementById('modal-skills').classList.remove('hidden'); }
-  else if (c === 'KeyM') { closeAllModals(); renderMapModal(); document.getElementById('modal-map').classList.remove('hidden'); }
-});
-window.addEventListener('keyup', e => input.keys[e.code] = false);
-
-document.getElementById('btn-attack').addEventListener('click', basicAttack);
-document.getElementById('btn-loot').addEventListener('click', collectDrops);
-document.getElementById('btn-mount').addEventListener('click', toggleMount);
-document.getElementById('npc-prompt').addEventListener('click', interactNpc);
-document.getElementById('btn-pot-hp').addEventListener('click', () => {
-  if (State.potHp <= 0 || State.hp >= State.maxHp) return;
-  State.potHp--; const h = Math.round(State.maxHp * 0.45); State.hp = Math.min(State.maxHp, State.hp + h);
-  floatText(`+${h} HP`, playerGroup.position, '#4ade80', '14px'); updateHUD();
-});
-document.getElementById('btn-pot-mp').addEventListener('click', () => {
-  if (State.potMp <= 0 || State.mp >= State.maxMp) return;
-  State.potMp--; const m = Math.round(State.maxMp * 0.5); State.mp = Math.min(State.maxMp, State.mp + m);
-  floatText(`+${m} MP`, playerGroup.position, '#38bdf8', '14px'); updateHUD();
-});
-document.getElementById('btn-sound').addEventListener('click', e => { AudioFX.enabled = !AudioFX.enabled; e.currentTarget.textContent = AudioFX.enabled ? '🔊' : '🔇'; });
-document.getElementById('btn-toggle-bloom').addEventListener('click', e => { bloomOn = !bloomOn; e.currentTarget.textContent = bloomOn ? '✨ Bloom: ON' : '💡 Bloom: OFF'; });
-document.getElementById('btn-export-save').addEventListener('click', () => {
-  saveProgress(false);
-  const ta = document.getElementById('save-backup-text');
-  ta.value = localStorage.getItem(SAVE_KEY) || '';
-  ta.select();
-  document.execCommand('copy');
-  showBanner('SAVE COPIADO!', 'text-emerald-300');
-});
-document.getElementById('btn-import-save').addEventListener('click', () => {
-  try {
-    const obj = JSON.parse(document.getElementById('save-backup-text').value);
-    loadProgress(obj); saveProgress(false); loadMap(State.currentMap); renderSkillBar(); syncVisuals(); updateHUD();
-    closeAllModals(); showBanner('SAVE IMPORTADO COM SUCESSO!', 'text-emerald-300');
-  } catch (e) { showBanner('Código de save inválido!', 'text-rose-400'); }
-});
-document.getElementById('btn-hard-reset').addEventListener('click', () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
-
-// --- HUD & LOOP ---
-function updateHUD() {
-  State.getTotals();
-  document.getElementById('hud-level').textContent = State.level;
-  document.getElementById('hud-char-title').textContent = `${State.doctrine ? METIN_DATA.DOCTRINES[State.doctrine].name : 'Aprendiz'} • ${METIN_DATA.MAPS_DB[State.currentMap].name}`;
-  const spBadge = document.getElementById('hud-stat-pts');
-  if (State.statPoints > 0) { spBadge.classList.remove('hidden'); spBadge.textContent = `+${State.statPoints} PTS [C]`; }
-  else spBadge.classList.add('hidden');
-
-  document.getElementById('hud-yang').textContent = `${State.yang} Yang`;
-  document.getElementById('hud-pot-hp').textContent = State.potHp;
-  document.getElementById('hud-pot-mp').textContent = State.potMp;
-  document.getElementById('bar-hp').style.width = `${(State.hp / State.maxHp) * 100}%`;
-  document.getElementById('text-hp').textContent = `${Math.ceil(State.hp)} / ${State.maxHp}`;
-  document.getElementById('bar-mp').style.width = `${(State.mp / State.maxMp) * 100}%`;
-  document.getElementById('text-mp').textContent = `${Math.ceil(State.mp)} / ${State.maxMp}`;
-
-  const xpPct = Math.min(100, (State.xp / State.xpToNext) * 100);
-  document.getElementById('text-xp-pct').textContent = `${Math.floor(xpPct)}%`;
-  for (let i = 0; i < 4; i++) document.getElementById(`xp-orb-${i}`).style.height = `${Math.max(0, Math.min(100, ((xpPct - i * 25) / 25) * 100))}%`;
-  if (METIN_DATA.MAPS_DB[State.currentMap].isTower) document.getElementById('tower-rem-txt').textContent = enemies.length;
-}
-
-const clock = new THREE.Clock();
-function animate() {
-  requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  const now = performance.now() * 0.001;
-
-  if (State.atkCd > 0) State.atkCd -= dt;
-  if (State.buffs.aura > 0) { State.buffs.aura -= dt; if (State.buffs.aura <= 0) syncVisuals(); }
-  if (State.buffs.strong > 0) State.buffs.strong -= dt;
-
-  if (State.doctrine) {
-    METIN_DATA.DOCTRINES[State.doctrine].skills.forEach((sk, i) => {
-      if ((State.cooldowns[sk.id] || 0) > 0) {
-        State.cooldowns[sk.id] = Math.max(0, State.cooldowns[sk.id] - dt);
-        const el = document.getElementById(`sk-cd-${i}`);
-        if (el) {
-          if (State.cooldowns[sk.id] > 0) { el.classList.remove('hidden'); el.textContent = `${Math.ceil(State.cooldowns[sk.id])}s`; }
-          else el.classList.add('hidden');
+      if (sk.id === 'aura') {
+        player.auraTimer = 22;
+        recalcStats();
+        spawnFloatingText(new THREE.Vector3(player.x, 3.0, player.z), 'AURA DA ESPADA!', '#fb923c');
+        addChatLog('Aura da Espada ativada!');
+      } else if (sk.id === 'whirl') {
+        player.attackAnimTimer = 0.45;
+        spawnFloatingText(new THREE.Vector3(player.x, 2.8, player.z), 'GIRO DA ESPADA!', '#38bdf8');
+        [...enemies, ...metinStones].forEach(e => {
+          if (Math.hypot(e.x - player.x, e.z - player.z) <= 5.5) {
+            damageEntity(e, Math.floor(player.maxAtk * (1.45 + sk.lvl * 0.2)), true);
+          }
+        });
+      } else if (sk.id === 'dash') {
+        const tgt = player.target || findNearestEnemy(12);
+        if (tgt) {
+          player.target = tgt;
+          const ang = Math.atan2(tgt.x - player.x, tgt.z - player.z);
+          player.rotY = ang;
+          player.x = tgt.x - Math.sin(ang) * 2.2;
+          player.z = tgt.z - Math.cos(ang) * 2.2;
+          if (!tgt.isMetin) tgt.stunTimer = 2.5;
+          damageEntity(tgt, Math.floor(player.maxAtk * (1.35 + sk.lvl * 0.18)), true);
+          spawnFloatingText(new THREE.Vector3(tgt.x, 2.8, tgt.z), 'INVESTIDA!', '#facc15');
+        }
+      } else if (sk.id === 'triple') {
+        const tgt = player.target || findNearestEnemy(6.5);
+        if (tgt) {
+          player.target = tgt;
+          player.attackAnimTimer = 0.4;
+          [0, 140, 280].forEach(delay => {
+            setTimeout(() => {
+              if (tgt.hp > 0) damageEntity(tgt, Math.floor(player.maxAtk * (0.75 + sk.lvl * 0.12)), false);
+            }, delay);
+          });
         }
       }
+      updateHUD();
+    };
+
+    window.usePotion = function(kind) {
+      if (kind === 'hp' && player.potHp > 0 && player.hp < player.maxHp) {
+        player.potHp--;
+        player.hp = Math.min(player.maxHp, player.hp + 160);
+        spawnFloatingText(new THREE.Vector3(player.x, 2.6, player.z), '+160 HP', '#f87171');
+      } else if (kind === 'mp' && player.potMp > 0 && player.mp < player.maxMp) {
+        player.potMp--;
+        player.mp = Math.min(player.maxMp, player.mp + 90);
+        spawnFloatingText(new THREE.Vector3(player.x, 2.6, player.z), '+90 MP', '#60a5fa');
+      }
+      updateHUD();
+    };
+
+    window.toggleMount = function() {
+      if (!player.hasHorse) {
+        addChatLog('Fale com o Cavalariço no curral oeste de Yongan!');
+        return;
+      }
+      player.mounted = !player.mounted;
+      playerHorse.visible = player.mounted;
+      warriorRig.position.y = player.mounted ? 1.15 : 0;
+      addChatLog(player.mounted ? 'Você montou em seu Cavalo.' : 'Você desmontou do Cavalo.');
+      recalcStats();
+    };
+
+    // =========================================================================
+    // 12. CONTROLES DE CÂMERA, TECLADO, CLIQUE E JOYSTICK MOBILE
+    // =========================================================================
+    let camYaw = 0;
+    let camPitch = 0.52;
+    let camDist = 17;
+    let isRightDragging = false;
+    let lastPointerX = 0, lastPointerY = 0;
+
+    const keys = {};
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (k === ' ') { e.preventDefault(); triggerBasicAttack(); }
+      if (k === '1') castSkill(0);
+      if (k === '2') castSkill(1);
+      if (k === '3') castSkill(2);
+      if (k === '4') castSkill(3);
+      if (k === 'z' || k === 'º') pickupNearestLoot();
+      if (k === 'c') toggleWindow('win-status');
+      if (k === 'i') toggleWindow('win-inv');
+      if (k === 'k') toggleWindow('win-skills');
+      if (k === 'h') toggleMount();
     });
-  }
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
-  State.hp = Math.min(State.maxHp, State.hp + 3.0 * dt);
-  State.mp = Math.min(State.maxMp, State.mp + 4.5 * dt);
+    // Raycaster para clicar no chão, monstros ou NPCs
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
 
-  if (input.keys['KeyQ']) input.yaw += 1.8 * dt;
-  if (input.keys['KeyE']) input.yaw -= 1.8 * dt;
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('pointerdown', (e) => {
+      initAudio();
+      if (e.button === 2 || e.pointerType === 'touch') {
+        isRightDragging = true;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+      }
+      if (e.button === 0) {
+        pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
 
-  let fwd = -input.my, rgt = input.mx;
-  if (input.keys['KeyW'] || input.keys['ArrowUp']) fwd += 1;
-  if (input.keys['KeyS'] || input.keys['ArrowDown']) fwd -= 1;
-  if (input.keys['KeyD'] || input.keys['ArrowRight']) rgt += 1;
-  if (input.keys['KeyA'] || input.keys['ArrowLeft']) rgt -= 1;
+        // Checar clique em NPC
+        for (const n of npcs) {
+          if (raycaster.intersectObject(n.mesh, true).length > 0) {
+            if (Math.hypot(n.x - player.x, n.z - player.z) < 7.5) openNpcModal(n);
+            else player.moveTarget = { x: n.x, z: n.z + 2.2, onArriveNpc: n };
+            return;
+          }
+        }
 
-  const mv = new THREE.Vector2(rgt, fwd);
-  if (mv.length() > 1) mv.normalize();
+        // Checar clique em Inimigos ou Pedras Metin
+        for (const ent of [...enemies, ...metinStones]) {
+          if (raycaster.intersectObject(ent.mesh, true).length > 0) {
+            player.target = ent;
+            updateTargetHUD();
+            triggerBasicAttack();
+            return;
+          }
+        }
 
-  if (mv.length() > 0.05) {
-    const spd = 7.8 + (State.mounted ? State.getTotals().mountSpd : 0);
-    const sY = Math.sin(input.yaw), cY = Math.cos(input.yaw);
-    const dx = (mv.x * cY - mv.y * sY) * spd * dt;
-    const dz = (-mv.x * sY - mv.y * cY) * spd * dt;
-    playerGroup.position.x += dx; playerGroup.position.z += dz;
-    const dist = Math.hypot(playerGroup.position.x, playerGroup.position.z);
-    if (dist > WORLD_RADIUS - 2) { const k = (WORLD_RADIUS - 2) / dist; playerGroup.position.x *= k; playerGroup.position.z *= k; }
-    if (State.spinTimer <= 0) playerGroup.rotation.y = Math.atan2(dx, dz);
-
-    const stride = Math.sin(now * (State.mounted ? 18 : 14));
-    legL.rotation.x = State.mounted ? 0.5 : stride * 0.65;
-    legR.rotation.x = State.mounted ? 0.5 : -stride * 0.65;
-    horseLegs.forEach((hl, idx) => hl.rotation.x = (idx % 2 === 0 ? 1 : -1) * stride * 0.65);
-    playerGroup.position.y = Math.abs(stride) * 0.08;
-  } else {
-    legL.rotation.x = State.mounted ? 0.5 : 0; legR.rotation.x = State.mounted ? 0.5 : 0;
-    horseLegs.forEach(hl => hl.rotation.x = 0);
-    playerGroup.position.y = 0;
-  }
-
-  if (State.spinTimer > 0) {
-    State.spinTimer -= dt; playerGroup.rotation.y += 18 * dt;
-    if (State.spinTimer <= 0) slashMat.opacity = 0;
-  } else if (State.swingTimer > 0) {
-    State.swingTimer -= dt;
-    const p = 1 - State.swingTimer / 0.26;
-    swordPivot.rotation.y = Math.sin(p * Math.PI) * 2.15 - 0.6;
-    slashMat.opacity = Math.max(0, (1 - p) * 0.85);
-  } else {
-    swordPivot.rotation.y = 0; slashMat.opacity = 0;
-  }
-
-  nearNpc = npcs.find(n => playerGroup.position.distanceTo(n.mesh.position) < 3.8) || null;
-  const prompt = document.getElementById('npc-prompt');
-  if (nearNpc) {
-    document.getElementById('npc-prompt-icon').textContent = nearNpc.icon;
-    document.getElementById('npc-prompt-text').textContent = nearNpc.label;
-    prompt.classList.remove('hidden');
-  } else prompt.classList.add('hidden');
-
-  const safeZone = Math.hypot(playerGroup.position.x, playerGroup.position.z) < METIN_DATA.MAPS_DB[State.currentMap].safeRadius;
-  const tot = State.getTotals();
-
-  for (let i = 0; i < enemies.length; i++) {
-    const e = enemies[i];
-    e.hpBar.parent.children.forEach(ch => { if (ch.geometry && ch.geometry.type === 'PlaneGeometry') ch.lookAt(camera.position); });
-    if (e.kind === 'metin') { e.crystal.rotation.y += 0.8 * dt; continue; }
-    if (e.kb.lengthSq() > 0.05) { e.mesh.position.addScaledVector(e.kb, dt); e.kb.multiplyScalar(0.84); continue; }
-
-    const d = e.mesh.position.distanceTo(playerGroup.position);
-    if (!safeZone && d < 10.5) e.agro = true;
-    else if (!e.cfg.isBoss && State.currentMap !== 'torre' && (safeZone || d > 24)) e.agro = false;
-
-    if (e.agro) {
-      const dir = new THREE.Vector3().subVectors(playerGroup.position, e.mesh.position); dir.y = 0;
-      if (dir.length() > 1.8) {
-        dir.normalize();
-        e.mesh.position.addScaledVector(dir, 4.5 * dt);
-        e.mesh.lookAt(playerGroup.position.x, 0, playerGroup.position.z);
-      } else {
-        e.mesh.lookAt(playerGroup.position.x, 0, playerGroup.position.z);
-        e.atkTimer -= dt;
-        if (e.atkTimer <= 0) {
-          e.atkTimer = 1.35;
-          if (Math.random() * 100 < tot.dodge) { floatText('ESQUIVA!', playerGroup.position, '#7dd3fc', '13px'); continue; }
-          const taken = Math.max(2, Math.round(e.cfg.atk * (0.85 + Math.random() * 0.3) - tot.def * 0.5));
-          State.hp -= taken;
-          floatText(`-${taken}`, playerGroup.position, '#f87171', '14px');
-          if (State.hp <= 0) {
-            State.hp = State.maxHp; State.mp = State.maxMp;
-            playerGroup.position.set(0, 0, 3);
-            enemies.forEach(m => { if (!m.cfg?.isBoss) m.agro = false; });
-            showBanner('VOCÊ RENASCEU NA PRAÇA!', 'text-rose-400');
+        // Clique no terreno para mover
+        const hits = raycaster.intersectObject(groundMesh);
+        if (hits.length > 0) {
+          const pt = hits[0].point;
+          if (!isWaterAt(pt.x, pt.z)) {
+            player.moveTarget = { x: pt.x, z: pt.z };
           }
         }
       }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isRightDragging) return;
+      const dx = e.clientX - lastPointerX;
+      const dy = e.clientY - lastPointerY;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      camYaw -= dx * 0.0065;
+      camPitch = Math.max(0.22, Math.min(1.18, camPitch + dy * 0.0055));
+    });
+    window.addEventListener('pointerup', () => { isRightDragging = false; });
+
+    canvas.addEventListener('wheel', (e) => {
+      camDist = Math.max(8, Math.min(34, camDist + e.deltaY * 0.01));
+    }, { passive: true });
+
+    // Joystick Mobile
+    let joyVec = { x: 0, y: 0 };
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
+    joyZone.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const rect = joyZone.getBoundingClientRect();
+      const t = e.touches[0];
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = t.clientX - cx;
+      let dy = t.clientY - cy;
+      const maxR = rect.width * 0.36;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec.x = dx / maxR;
+      joyVec.y = dy / maxR;
+      player.moveTarget = null;
+    }, { passive: false });
+
+    joyZone.addEventListener('touchend', () => {
+      joyKnob.style.transform = 'translate(0px, 0px)';
+      joyVec = { x: 0, y: 0 };
+    });
+
+    // =========================================================================
+    // 13. MODAIS DE INTERFACE (Status, Bag, Skills e NPCs de Yongan)
+    // =========================================================================
+    window.toggleWindow = function(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle('hidden');
+      if (!el.classList.contains('hidden')) {
+        if (id === 'win-status') renderStatusWindow();
+        if (id === 'win-inv') renderInventoryWindow();
+        if (id === 'win-skills') renderSkillsWindow();
+      }
+    };
+
+    window.addStat = function(stat) {
+      if (player.statPoints <= 0) return;
+      player.statPoints--;
+      player[stat]++;
+      recalcStats();
+      renderStatusWindow();
+    };
+
+    function renderStatusWindow() {
+      document.getElementById('st-avail').textContent = player.statPoints;
+      document.getElementById('st-vit').textContent = player.vit;
+      document.getElementById('st-int').textContent = player.int;
+      document.getElementById('st-str').textContent = player.str;
+      document.getElementById('st-dex').textContent = player.dex;
+      document.getElementById('st-maxhp').textContent = player.maxHp;
+      document.getElementById('st-maxmp').textContent = player.maxMp;
+      document.getElementById('st-atk').textContent = `${player.minAtk} - ${player.maxAtk}`;
+      document.getElementById('st-def').textContent = player.def;
+      document.getElementById('st-spd').textContent = player.mounted ? '145%' : '100%';
     }
-  }
 
-  drops.forEach((d, idx) => { d.mesh.rotation.y += 2.6 * dt; d.mesh.position.y = 0.36 + Math.sin(now * 5 + idx) * 0.07; });
+    function renderInventoryWindow() {
+      const wp = player.equipped.weapon;
+      const ar = player.equipped.armor;
+      const hl = player.equipped.helmet;
+      document.getElementById('eq-weapon').textContent = `${wp.name} +${wp.plus}`;
+      document.getElementById('eq-armor').textContent = `${ar.name} +${ar.plus}`;
+      document.getElementById('eq-helmet').textContent = `${hl.name} +${hl.plus}`;
 
-  const camDist = 12.2;
-  camera.position.set(
-    playerGroup.position.x + Math.sin(input.yaw) * Math.cos(input.pitch) * camDist,
-    playerGroup.position.y + Math.sin(input.pitch) * camDist + 1.6,
-    playerGroup.position.z + Math.cos(input.yaw) * Math.cos(input.pitch) * camDist
-  );
-  camera.lookAt(playerGroup.position.x, playerGroup.position.y + 1.3, playerGroup.position.z);
+      const grid = document.getElementById('inv-grid');
+      grid.innerHTML = '';
+      player.inventory.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'm2-slot p-1.5 flex flex-col items-center justify-center text-center h-14';
+        btn.innerHTML = `<span class="text-base">${item.type === 'weapon' ? '⚔️' : '🛡️'}</span><span class="text-[9px] text-amber-200 leading-tight truncate w-full">${item.name} +${item.plus}</span>`;
+        btn.onclick = () => {
+          const old = player.equipped[item.type];
+          player.equipped[item.type] = item;
+          player.inventory[idx] = old;
+          recalcStats();
+          renderInventoryWindow();
+          addChatLog(`Equipado: ${item.name} +${item.plus}`);
+        };
+        grid.appendChild(btn);
+      });
+    }
 
-  updateHUD();
-  if (bloomOn) composer.render(); else renderer.render(scene, camera);
-}
+    function renderSkillsWindow() {
+      document.getElementById('sk-points').textContent = player.skillPoints;
+      const list = document.getElementById('skills-list');
+      list.innerHTML = '';
+      player.skills.forEach((sk, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bg-black/45 p-2.5 rounded border border-stone-800 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div>
+            <div class="font-bold text-amber-300">${sk.icon} ${sk.name} <span class="text-white">(Nv.${sk.lvl})</span></div>
+            <div class="text-[11px] text-stone-400">${sk.desc}</div>
+          </div>
+          <button onclick="upgradeSkill(${idx})" class="m2-btn px-2.5 py-1 font-bold shrink-0">+1</button>
+        `;
+        list.appendChild(row);
+      });
+    }
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  composer.setSize(window.innerWidth, window.innerHeight);
-});
+    window.upgradeSkill = function(idx) {
+      if (player.skillPoints <= 0) {
+        addChatLog('Sem pontos de habilidade disponíveis.');
+        return;
+      }
+      player.skillPoints--;
+      player.skills[idx].lvl++;
+      recalcStats();
+      renderSkillsWindow();
+    };
 
-window.onload = () => {
-  renderSkillBar();
-  syncVisuals();
-  loadMap(State.currentMap);
-  animate();
-};
-</script>
+    function openNpcModal(npc) {
+      const title = document.getElementById('npc-modal-title');
+      const desc = document.getElementById('npc-modal-desc');
+      const body = document.getElementById('npc-modal-body');
+      title.textContent = `${npc.name} — ${npc.role}`;
+      body.innerHTML = '';
+
+      if (npc.id === 'blacksmith') {
+        desc.textContent = 'Posso refinar seus equipamentos de +0 até +9 com uma pequena taxa de Yang.';
+        ['weapon', 'armor', 'helmet'].forEach(slot => {
+          const it = player.equipped[slot];
+          const cost = (it.plus + 1) * 150;
+          const btn = document.createElement('button');
+          btn.className = 'm2-btn w-full p-2.5 flex items-center justify-between font-semibold';
+          btn.innerHTML = `<span>Refinar ${it.name} (+${it.plus} → +${it.plus + 1})</span><span class="text-amber-300">${cost} Yang</span>`;
+          btn.onclick = () => {
+            if (it.plus >= 9) return addChatLog('Este item já está no nível máximo +9!');
+            if (player.yang < cost) return addChatLog('Yang insuficiente para aprimorar.');
+            player.yang -= cost;
+            it.plus++;
+            playSfx('levelup');
+            addChatLog(`Sucesso! ${it.name} aprimorado para +${it.plus}!`);
+            recalcStats();
+            openNpcModal(npc);
+          };
+          body.appendChild(btn);
+        });
+      } else if (npc.id === 'general') {
+        desc.textContent = 'Bem-vindo à Loja Geral de Yongan! Escolha suas poções.';
+        [
+          { label: '5x Poção Vermelha (Recupera HP)', cost: 100, fn: () => { player.potHp += 5; } },
+          { label: '5x Poção Azul (Recupera MP)', cost: 100, fn: () => { player.potMp += 5; } }
+        ].forEach(offer => {
+          const btn = document.createElement('button');
+          btn.className = 'm2-btn w-full p-2.5 flex items-center justify-between font-semibold';
+          btn.innerHTML = `<span>${offer.label}</span><span class="text-amber-300">${offer.cost} Yang</span>`;
+          btn.onclick = () => {
+            if (player.yang < offer.cost) return addChatLog('Yang insuficiente.');
+            player.yang -= offer.cost;
+            offer.fn();
+            playSfx('coin');
+            updateHUD();
+          };
+          body.appendChild(btn);
+        });
+      } else if (npc.id === 'fisherman') {
+        desc.textContent = 'As águas do sul de Yongan estão calmas hoje. Deseja pescar um pouco?';
+        const btn = document.createElement('button');
+        btn.className = 'm2-btn w-full p-2.5 font-semibold text-center';
+        btn.textContent = '🎣 Lançar Vara de Pesca';
+        btn.onclick = () => {
+          const reward = 45 + Math.floor(Math.random() * 65);
+          player.yang += reward;
+          playSfx('coin');
+          addChatLog(`Você pescou um Peixe Mandarim e vendeu por ${reward} Yang!`);
+          updateHUD();
+        };
+        body.appendChild(btn);
+      } else {
+        desc.textContent = `Saudações, Guerreiro de Shinsoo! Continue protegendo os arredores de Yongan contra as Pedras Metin.`;
+      }
+
+      document.getElementById('win-npc').classList.remove('hidden');
+    }
+
+    function addChatLog(msg) {
+      const box = document.getElementById('chat-messages');
+      if (!box) return;
+      const line = document.createElement('div');
+      line.className = 'text-amber-100/90 leading-tight';
+      line.textContent = '• ' + msg;
+      box.appendChild(line);
+      if (box.children.length > 6) box.removeChild(box.firstChild);
+    }
+
+    // =========================================================================
+    // 14. ATUALIZAÇÃO DE HUD & MINIMAPA RADAR FIEL DE YONGAN
+    // =========================================================================
+    const minimapCanvas = document.getElementById('minimap-canvas');
+    const mmCtx = minimapCanvas.getContext('2d');
+
+    function updateHUD() {
+      document.getElementById('hud-level').textContent = player.level;
+      document.getElementById('hud-yang').textContent = player.yang;
+      document.getElementById('pot-hp-count').textContent = player.potHp;
+      document.getElementById('pot-mp-count').textContent = player.potMp;
+
+      const hpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
+      const mpPct = Math.max(0, Math.min(100, (player.mp / player.maxMp) * 100));
+      document.getElementById('hud-hp-bar').style.width = `${hpPct}%`;
+      document.getElementById('hud-hp-text').textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
+      document.getElementById('hud-mp-bar').style.width = `${mpPct}%`;
+      document.getElementById('hud-mp-text').textContent = `${Math.ceil(player.mp)} / ${player.maxMp}`;
+
+      const xpRatio = Math.min(1, player.xp / player.nextXp);
+      document.getElementById('hud-xp-pct').textContent = `${Math.floor(xpRatio * 100)}%`;
+      const balls = document.querySelectorAll('#xp-balls .xp-fill');
+      balls.forEach((b, i) => {
+        const seg = Math.max(0, Math.min(1, xpRatio * 4 - i));
+        b.style.height = `${seg * 100}%`;
+      });
+
+      const badge = document.getElementById('stat-points-badge');
+      if (player.statPoints > 0) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+    }
+
+    function updateTargetHUD() {
+      const box = document.getElementById('target-hud');
+      if (!player.target || player.target.hp <= 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      document.getElementById('target-name').textContent = player.target.name;
+      document.getElementById('target-lvl').textContent = `Nv. ${player.target.lvl}`;
+      const pct = Math.max(0, (player.target.hp / player.target.maxHp) * 100);
+      document.getElementById('target-hp-bar').style.width = `${pct}%`;
+      document.getElementById('target-hp-text').textContent = `${Math.max(0, Math.ceil(player.target.hp))} / ${player.target.maxHp}`;
+    }
+
+    function drawMinimap() {
+      const w = minimapCanvas.width;
+      const h = minimapCanvas.height;
+      const cx = w / 2, cy = h / 2;
+      const scale = 0.85;
+
+      mmCtx.clearRect(0, 0, w, h);
+      mmCtx.fillStyle = '#385426';
+      mmCtx.fillRect(0, 0, w, h);
+
+      // Água no Sul e Leste relativa ao jogador
+      mmCtx.fillStyle = '#1d6373';
+      const waterY = cy + (78 - player.z) * scale;
+      if (waterY < h) mmCtx.fillRect(0, waterY, w, h - waterY);
+      const waterX = cx + (84 - player.x) * scale;
+      if (waterX < w) mmCtx.fillRect(waterX, 0, w - waterX, h);
+
+      // Praça de Yongan (0, 0)
+      const sqX = cx + (0 - player.x) * scale;
+      const sqY = cy + (0 - player.z) * scale;
+      mmCtx.fillStyle = '#8c8374';
+      mmCtx.beginPath(); mmCtx.arc(sqX, sqY, 26 * scale, 0, Math.PI * 2); mmCtx.fill();
+
+      // NPCs (Pontos Verdes)
+      mmCtx.fillStyle = '#4ade80';
+      npcs.forEach(n => {
+        mmCtx.fillRect(cx + (n.x - player.x) * scale - 2, cy + (n.z - player.z) * scale - 2, 4, 4);
+      });
+
+      // Inimigos (Pontos Vermelhos)
+      mmCtx.fillStyle = '#ef4444';
+      enemies.forEach(e => {
+        mmCtx.fillRect(cx + (e.x - player.x) * scale - 1.5, cy + (e.z - player.z) * scale - 1.5, 3, 3);
+      });
+
+      // Pedras Metin (Pontos Roxos/Laranja)
+      mmCtx.fillStyle = '#e879f9';
+      metinStones.forEach(m => {
+        mmCtx.beginPath();
+        mmCtx.arc(cx + (m.x - player.x) * scale, cy + (m.z - player.z) * scale, 3.5, 0, Math.PI * 2);
+        mmCtx.fill();
+      });
+
+      // Jogador no centro
+      mmCtx.fillStyle = '#ffffff';
+      mmCtx.beginPath(); mmCtx.arc(cx, cy, 3.2, 0, Math.PI * 2); mmCtx.fill();
+
+      document.getElementById('coords-text').textContent = `(${Math.round(player.x + 512)}, ${Math.round(player.z + 512)})`;
+    }
+
+    // =========================================================================
+    // 15. LOOP PRINCIPAL DE ANIMAÇÃO E IA DOS MONSTROS
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+      const elapsed = clock.getElapsedTime();
+
+      // Cooldowns & Aura
+      if (player.attackCooldown > 0) player.attackCooldown -= dt;
+      if (player.attackAnimTimer > 0) player.attackAnimTimer -= dt;
+      if (player.auraTimer > 0) {
+        player.auraTimer -= dt;
+        auraRing.material.opacity = 0.55 + Math.sin(elapsed * 8) * 0.2;
+        auraRing.rotation.z += dt * 2.5;
+        if (player.auraTimer <= 0) {
+          auraRing.material.opacity = 0;
+          recalcStats();
+        }
+      }
+      player.skills.forEach((sk, i) => {
+        const cdEl = document.getElementById(`sk-cd-${i}`);
+        if (sk.curCd > 0) {
+          sk.curCd = Math.max(0, sk.curCd - dt);
+          cdEl.classList.remove('hidden');
+          cdEl.textContent = Math.ceil(sk.curCd);
+        } else {
+          cdEl.classList.add('hidden');
+        }
+      });
+
+      // Regeneração passiva leve
+      if (player.hp < player.maxHp) player.hp = Math.min(player.maxHp, player.hp + dt * 3.5);
+      if (player.mp < player.maxMp) player.mp = Math.min(player.maxMp, player.mp + dt * 2.5);
+
+      // Movimento do Jogador (Teclado / Joystick / Clique)
+      let moveX = 0, moveZ = 0;
+      const forward = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
+      const right = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
+
+      if (keys['w'] || keys['arrowup']) { moveX += forward.x; moveZ += forward.z; player.moveTarget = null; }
+      if (keys['s'] || keys['arrowdown']) { moveX -= forward.x; moveZ -= forward.z; player.moveTarget = null; }
+      if (keys['a'] || keys['arrowleft']) { moveX -= right.x; moveZ -= right.z; player.moveTarget = null; }
+      if (keys['d'] || keys['arrowright']) { moveX += right.x; moveZ += right.z; player.moveTarget = null; }
+
+      if (Math.hypot(joyVec.x, joyVec.y) > 0.08) {
+        moveX += right.x * joyVec.x - forward.x * joyVec.y;
+        moveZ += right.z * joyVec.x - forward.z * joyVec.y;
+      }
+
+      if (player.moveTarget && moveX === 0 && moveZ === 0) {
+        const dx = player.moveTarget.x - player.x;
+        const dz = player.moveTarget.z - player.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 0.45) {
+          moveX = dx / dist;
+          moveZ = dz / dist;
+        } else {
+          if (player.moveTarget.onArriveNpc) openNpcModal(player.moveTarget.onArriveNpc);
+          player.moveTarget = null;
+        }
+      }
+
+      const moveLen = Math.hypot(moveX, moveZ);
+      const speed = player.mounted ? 14.5 : 9.8;
+      if (moveLen > 0.01) {
+        moveX /= moveLen; moveZ /= moveLen;
+        const nextX = Math.max(-125, Math.min(82, player.x + moveX * speed * dt));
+        const nextZ = Math.max(-125, Math.min(76, player.z + moveZ * speed * dt));
+        if (!isWaterAt(nextX, nextZ)) {
+          player.x = nextX;
+          player.z = nextZ;
+        }
+        player.rotY = Math.atan2(moveX, moveZ);
+
+        // Animação de corrida das pernas
+        leftLeg.rotation.x = Math.sin(elapsed * 13) * 0.55;
+        rightLeg.rotation.x = -Math.sin(elapsed * 13) * 0.55;
+      } else {
+        leftLeg.rotation.x = 0;
+        rightLeg.rotation.x = 0;
+      }
+
+      // Animação de corte da Espada
+      if (player.attackAnimTimer > 0) {
+        const swing = Math.sin((player.attackAnimTimer / 0.32) * Math.PI);
+        rightArmPivot.rotation.x = -swing * 1.9;
+        if (player.comboStep === 3) warriorRig.rotation.y = swing * Math.PI * 2;
+      } else {
+        rightArmPivot.rotation.x = -0.35;
+        warriorRig.rotation.y = 0;
+      }
+
+      playerGroup.position.set(player.x, 0, player.z);
+      playerGroup.rotation.y = player.rotY;
+
+      // IA dos Monstros de Yongan (não entram na zona segura central da praça r < 14)
+      enemies.forEach(e => {
+        if (e.stunTimer > 0) { e.stunTimer -= dt; return; }
+        const distToPlayer = Math.hypot(player.x - e.x, player.z - e.z);
+        const playerInSafeZone = Math.hypot(player.x, player.z) < 14.5;
+
+        if (!playerInSafeZone && distToPlayer < 13 && distToPlayer > 2.3) {
+          const ang = Math.atan2(player.x - e.x, player.z - e.z);
+          e.x += Math.sin(ang) * 4.6 * dt;
+          e.z += Math.cos(ang) * 4.6 * dt;
+          e.mesh.rotation.y = ang;
+        } else if (!playerInSafeZone && distToPlayer <= 2.3) {
+          e.atkTimer -= dt;
+          if (e.atkTimer <= 0) {
+            e.atkTimer = 1.45;
+            const raw = Math.max(2, e.atk - Math.floor(player.def * 0.55));
+            player.hp = Math.max(1, player.hp - raw);
+            spawnFloatingText(new THREE.Vector3(player.x, 2.5, player.z), `-${raw}`, '#f87171');
+          }
+        }
+        e.mesh.position.set(e.x, 0, e.z);
+      });
+
+      // Animação das Pedras Metin e Loot girando
+      metinStones.forEach(m => {
+        m.coreGlow.rotation.y += dt * 1.4;
+      });
+      lootDrops.forEach(d => {
+        d.mesh.rotation.y += dt * 2.2;
+      });
+
+      // Câmera 3ª Pessoa Orbital
+      const camX = player.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+      const camY = 1.8 + Math.sin(camPitch) * camDist;
+      const camZ = player.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+      camera.position.set(camX, camY, camZ);
+      camera.lookAt(player.x, 1.6, player.z);
+
+      updateHUD();
+      drawMinimap();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    recalcStats();
+    addChatLog('Bem-vindo a Yongan, Vila 1 do Reino Shinsoo!');
+    addChatLog('Use WASD ou clique no chão para explorar e caçar.');
+    animate();
+  </script>
 </body>
 </html>
